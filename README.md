@@ -20,6 +20,7 @@ hub's catalog and run through matugen, which the hub drives as a pure renderer.
 A shell keeps its own interface - panel, OSD, greeter - and paints nothing else.
 
 - `docs/palette-contract.md` - the schema and the rules. Start here.
+- `docs/templates.md` - the template catalog: import, switch, render, hook.
 - `adapters/` - what each participant needs switched off and what it needs fed.
 - `AGENTS.md` - how to work on this repo.
 
