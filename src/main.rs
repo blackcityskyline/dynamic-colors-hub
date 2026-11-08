@@ -10,6 +10,8 @@ use dch::{
     store,
 };
 
+mod participants;
+
 const USAGE: &str = "\
 dch - dynamic colors hub
 
@@ -440,22 +442,6 @@ fn publish(parsed: &Parsed) -> Result<String, String> {
     ))
 }
 
-/// What each participant reads, and under which name. A participant's own
-/// interface is its only consumer of these files; templates never live here.
-fn artifacts(shell: &str) -> Result<Vec<(&'static str, &'static str)>, String> {
-    match shell {
-        "noctalia" => Ok(vec![("noctalia-custom", "dch.json")]),
-        "capsule" => Ok(vec![("capsule", "dch.json")]),
-        "dux" => Ok(vec![("dux-theme", "dch-theme.json")]),
-        "skwd" => Ok(vec![
-            ("skwd", "scheme.json"),
-            ("skwd-colors", "skwd-colors.json"),
-            ("skwd-colors", "colors.json"),
-        ]),
-        other => Err(format!("unknown participant: {other}")),
-    }
-}
-
 /// The hook entry point. One command, called on a wallpaper event and on a
 /// participant start: it decides whether the event is a claim or an effect,
 /// and only a claim writes a new palette.
@@ -476,13 +462,14 @@ fn claim(parsed: &Parsed) -> Result<String, String> {
     let canonical = store::read(&store::palette_path()).ok();
     let config = config::load()?;
     let producer = config.producer(&shell)?;
-    let (wallpaper, output, applied_at) = observe(&shell, parsed, canonical.as_ref())?;
+    let (wallpaper, output, applied_at) =
+        participants::observe(&shell, parsed, canonical.as_ref())?;
     let Some(wallpaper) = wallpaper else {
         return Ok(format!(
             "claim {shell}: no wallpaper to read; nothing claimed"
         ));
     };
-    let explicit = parsed.wallpaper.is_some() || noctalia_event_path().is_some();
+    let explicit = parsed.wallpaper.is_some() || participants::noctalia::event_path().is_some();
 
     if let Some(current) = &canonical {
         if current.source.wallpaper.as_deref() == Some(wallpaper.as_str()) {
@@ -504,7 +491,7 @@ fn claim(parsed: &Parsed) -> Result<String, String> {
             ));
         }
 
-        if shell == "skwd" && skwd_restored_old(&wallpaper) {
+        if shell == "skwd" && participants::skwd::restored_old(&wallpaper) {
             // skwd came back showing the wallpaper it already had. Do not claim
             // it: sync skwd to whoever moved the wallpaper while it was off.
             std::thread::sleep(std::time::Duration::from_millis(300));
@@ -516,7 +503,7 @@ fn claim(parsed: &Parsed) -> Result<String, String> {
         // sync it to the authority instead of stealing it.
         if shell == "noctalia"
             && (!explicit
-                || noctalia_recorded()
+                || participants::noctalia::recorded()
                     .map(|last| last == wallpaper)
                     .unwrap_or(true))
         {
@@ -527,8 +514,8 @@ fn claim(parsed: &Parsed) -> Result<String, String> {
     if shell == "noctalia" {
         // Noctalia's own generator produces the palette for its wallpaper
         // change; the hub only reads the result.
-        produce_noctalia(&wallpaper)?;
-        record_noctalia_wallpaper(&wallpaper);
+        participants::noctalia::produce(&wallpaper)?;
+        participants::noctalia::record_wallpaper(&wallpaper);
     } else {
         // The producer writes its palette after the wallpaper changes. Claiming
         // before that would publish the previous wallpaper's colors.
@@ -586,213 +573,11 @@ fn heal_skwd(parsed: &Parsed) -> Result<String, String> {
         .as_deref()
         .map(config::expand)
         .unwrap_or_else(|| store::applied_dir("skwd"));
-    wait_skwd_theme_pass(&dir, &dir.join("outputs.json"));
+    participants::skwd::wait_theme_pass(&dir, &dir.join("outputs.json"));
     let first = apply_named("skwd", parsed)?;
     std::thread::sleep(std::time::Duration::from_millis(1200));
     let second = apply_named("skwd", parsed)?;
     Ok(format!("{first}\n{second}"))
-}
-
-/// The wallpaper a participant is showing right now, the output it is on, and
-/// when the participant last applied it.
-type Observation = (Option<String>, Option<String>, Option<SystemTime>);
-
-fn observe(
-    shell: &str,
-    parsed: &Parsed,
-    canonical: Option<&Palette>,
-) -> Result<Observation, String> {
-    if shell == "noctalia" {
-        let output = parsed
-            .output
-            .clone()
-            .or_else(noctalia_event_output)
-            .or_else(|| canonical.and_then(|c| c.source.output.clone()));
-        let wallpaper = parsed
-            .wallpaper
-            .clone()
-            .or_else(noctalia_event_path)
-            .or_else(|| noctalia_wallpaper(output.as_deref()));
-        // The palette is generated synchronously by the claim, not written by
-        // a daemon afterwards, so there is no freshness to wait for.
-        return Ok((wallpaper, output, None));
-    }
-
-    if shell == "dux" {
-        let wallpaper = match parsed
-            .wallpaper
-            .clone()
-            .or_else(|| parsed.operands.get(1).cloned())
-        {
-            Some(path) => Some(path),
-            None => match Command::new("dms")
-                .args(["ipc", "call", "wallpaper", "get"])
-                .output()
-            {
-                Ok(out) if out.status.success() => {
-                    let path = String::from_utf8_lossy(&out.stdout).trim().to_string();
-                    if path.is_empty() {
-                        None
-                    } else {
-                        Some(path)
-                    }
-                }
-                _ => None,
-            },
-        };
-        // The wallpaper event fires before DMS writes session.json, so its
-        // mtime is still the previous change. The event itself is now: wait
-        // for dms-colors.json to be written after it, never before.
-        let applied_at = Some(SystemTime::now());
-        let output = parsed
-            .output
-            .clone()
-            .or_else(|| canonical.and_then(|c| c.source.output.clone()));
-        return Ok((wallpaper, output, applied_at));
-    }
-
-    // skwd has no event payload, so it is read from its own output map.
-    let participant = config::load()?.participant(shell);
-    let dir = parsed
-        .dir
-        .clone()
-        .or_else(|| participant.dir.as_deref().map(config::expand))
-        .unwrap_or_else(|| store::applied_dir(shell));
-    let outputs_path = dir.join("outputs.json");
-    let outputs: serde_json::Value = fs::read_to_string(&outputs_path)
-        .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
-        .unwrap_or_default();
-    let map = outputs.as_object();
-    let output = parsed
-        .output
-        .clone()
-        .or_else(|| canonical.and_then(|c| c.source.output.clone()))
-        .or_else(|| match map {
-            Some(map) if map.len() == 1 => map.keys().next().cloned(),
-            _ => None,
-        });
-    let Some(output) = output else {
-        return Ok((None, None, None));
-    };
-    let wallpaper = map
-        .and_then(|map| map.get(&output))
-        .and_then(|entry| entry.get("path"))
-        .and_then(serde_json::Value::as_str)
-        .map(str::to_string);
-    let applied_at = fs::metadata(&outputs_path)
-        .ok()
-        .and_then(|m| m.modified().ok());
-    Ok((wallpaper, Some(output), applied_at))
-}
-
-/// noctalia's own wallpaper events carry the path and connector in the env.
-fn noctalia_event_path() -> Option<String> {
-    std::env::var("NOCTALIA_WALLPAPER_PATH")
-        .ok()
-        .filter(|path| !path.is_empty())
-}
-
-fn noctalia_event_output() -> Option<String> {
-    std::env::var("NOCTALIA_WALLPAPER_CONNECTOR")
-        .ok()
-        .filter(|name| !name.is_empty())
-}
-
-/// Ask the running shell which wallpaper it shows. A dead shell has no answer
-/// and the claim falls back to the hook payload.
-fn noctalia_wallpaper(output: Option<&str>) -> Option<String> {
-    let mut command = Command::new("noctalia");
-    command.args(["msg", "wallpaper-get"]);
-    if let Some(output) = output {
-        command.arg(output);
-    }
-    let out = command.output().ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    let path = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if path.is_empty() {
-        None
-    } else {
-        Some(path)
-    }
-}
-
-fn noctalia_record_path() -> PathBuf {
-    store::applied_dir("noctalia").join("dch-wallpaper")
-}
-
-fn noctalia_recorded() -> Option<String> {
-    fs::read_to_string(noctalia_record_path())
-        .ok()
-        .map(|text| text.trim().to_string())
-        .filter(|text| !text.is_empty())
-}
-
-fn record_noctalia_wallpaper(wallpaper: &str) {
-    let _ = store::write_file(&noctalia_record_path(), wallpaper);
-}
-
-/// Run noctalia's own generator, exactly as `noctalia theme` would, and leave
-/// the result where the producer entry points.
-fn produce_noctalia(wallpaper: &str) -> Result<(), String> {
-    let producer = config::load()?.producer("noctalia")?;
-    let file = config::expand(&producer.file);
-    if let Some(dir) = file.parent() {
-        fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    }
-    let scheme = Command::new("noctalia")
-        .args(["msg", "config-get", "theme.wallpaper_scheme"])
-        .output()
-        .ok()
-        .filter(|out| out.status.success())
-        // config-get prints a TOML-ish scalar, quotes included.
-        .map(|out| {
-            String::from_utf8_lossy(&out.stdout)
-                .trim()
-                .trim_matches(['\'', '"'])
-                .to_string()
-        })
-        .filter(|scheme| !scheme.is_empty())
-        .unwrap_or_else(|| "m3-tonal-spot".into());
-    run(
-        "noctalia",
-        &[
-            "theme".into(),
-            wallpaper.into(),
-            "--both".into(),
-            "--scheme".into(),
-            scheme,
-            "-o".into(),
-            file.display().to_string(),
-        ],
-    )
-}
-
-fn skwd_record_path() -> PathBuf {
-    store::applied_dir("skwd").join("dch-wallpaper")
-}
-
-fn skwd_recorded() -> Option<String> {
-    fs::read_to_string(skwd_record_path())
-        .ok()
-        .map(|text| text.trim().to_string())
-        .filter(|text| !text.is_empty())
-}
-
-/// skwd rewrites outputs.json both when it applies a new wallpaper and when it
-/// restores the old one on start, so mtime cannot tell them apart. The hub
-/// records the last wallpaper it saw skwd showing; a restore reproduces it, a
-/// user change does not. No record means the first real change: it is a claim.
-fn skwd_restored_old(wallpaper: &str) -> bool {
-    skwd_recorded()
-        .map(|last| last == wallpaper)
-        .unwrap_or(false)
-}
-
-fn record_skwd_wallpaper(wallpaper: &str) {
-    let _ = store::write_file(&skwd_record_path(), wallpaper);
 }
 
 /// Wait until the producer file has been written for this wallpaper event.
@@ -849,7 +634,7 @@ fn apply(parsed: &Parsed) -> Result<String, String> {
 }
 
 fn apply_one(shell: &str, palette: &Palette, parsed: &Parsed) -> Result<Vec<String>, String> {
-    let bodies = artifacts(shell)?;
+    let bodies = participants::artifacts(shell)?;
     let mut palette = palette.clone();
     if let Some(mode) = parsed.mode {
         palette.mode = mode;
@@ -892,15 +677,15 @@ fn apply_one(shell: &str, palette: &Palette, parsed: &Parsed) -> Result<Vec<Stri
     let mut log = Vec::new();
     let mut live_changed = false;
     if shell == "dux" {
-        log.extend(sync_dux_wallpaper(&palette));
+        log.extend(participants::dux::sync_wallpaper(&palette));
     }
     if shell == "noctalia" {
-        let (lines, changed) = sync_noctalia_wallpaper(&palette);
+        let (lines, changed) = participants::noctalia::sync_wallpaper(&palette);
         log.extend(lines);
         live_changed = changed;
     }
     if shell == "skwd" {
-        let (lines, changed) = sync_skwd_wallpaper(&palette, &dir);
+        let (lines, changed) = participants::skwd::sync_wallpaper(&palette, &dir);
         log.extend(lines);
         live_changed = changed;
     }
@@ -929,7 +714,7 @@ fn apply_one(shell: &str, palette: &Palette, parsed: &Parsed) -> Result<Vec<Stri
     store::write_file(&stamp_path, &stamp)?;
 
     if parsed.reload || participant.reload {
-        log.extend(reload(shell)?);
+        log.extend(participants::reload(shell)?);
     }
     log.push(format!("applied    {shell}"));
     Ok(log)
@@ -1182,359 +967,6 @@ fn template(parsed: &Parsed) -> Result<String, String> {
 
 fn tail(operands: &[String]) -> Vec<String> {
     operands.iter().skip(1).cloned().collect()
-}
-
-/// Hand the claim's wallpaper to dux. `wallpaper set` calls
-/// `SessionData.setWallpaper`, which persists the path and makes dux generate
-/// colors from the image. Dux stays on its dynamic theme, so the hub then
-/// overwrites dux's own colors file with the canonical palette: that is what
-/// makes dux a consumer even while its engine runs for its own claims.
-fn sync_dux_wallpaper(palette: &Palette) -> Vec<String> {
-    let mut log = Vec::new();
-    let mut set_now = false;
-    if let Some(raw) = &palette.source.wallpaper {
-        let wallpaper = config::expand(raw).display().to_string();
-        match Command::new("dms")
-            .args(["ipc", "call", "wallpaper", "get"])
-            .output()
-        {
-            Ok(out) if out.status.success() => {
-                let current = String::from_utf8_lossy(&out.stdout).trim().to_string();
-                if current == wallpaper {
-                    log.push(format!("wallpaper  already {wallpaper}"));
-                } else {
-                    match Command::new("dms")
-                        .args(["ipc", "call", "wallpaper", "set", &wallpaper])
-                        .output()
-                    {
-                        Ok(out) if out.status.success() => {
-                            let text = String::from_utf8_lossy(&out.stdout);
-                            let text = text.trim();
-                            if text.starts_with("SUCCESS") {
-                                log.push(format!("wallpaper  {wallpaper}"));
-                                set_now = true;
-                            } else {
-                                log.push(format!("wallpaper  ERROR: {text}"));
-                            }
-                        }
-                        Ok(out) => log.push(format!(
-                            "wallpaper  ERROR: {}",
-                            String::from_utf8_lossy(&out.stderr).trim()
-                        )),
-                        Err(e) => log.push(format!("wallpaper  ERROR: dms: {e}")),
-                    }
-                }
-            }
-            _ => log.push("wallpaper  skipped: dms is not reachable".into()),
-        }
-    }
-
-    // Dux writes dms-colors.json when it finishes generating. Writing the
-    // canonical palette before that would be undone by the worker.
-    if set_now {
-        wait_dms_colors_after_feed();
-    }
-    log.extend(feed_dux_colors(palette));
-    log
-}
-
-fn wait_dms_colors_after_feed() {
-    let Some(session) = dms_session_path() else {
-        return;
-    };
-    let Some(colors) = dms_colors_path() else {
-        return;
-    };
-    let started = fs::metadata(&session).and_then(|m| m.modified()).ok();
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
-    while std::time::Instant::now() < deadline {
-        let colors_at = fs::metadata(&colors).and_then(|m| m.modified()).ok();
-        if let (Some(started), Some(colors_at)) = (started, colors_at) {
-            if colors_at >= started {
-                return;
-            }
-        }
-        std::thread::sleep(std::time::Duration::from_millis(100));
-    }
-}
-
-/// Write the canonical palette into the file dux generates, retrying briefly:
-/// a worker that started before the write can still land after it.
-fn feed_dux_colors(palette: &Palette) -> Vec<String> {
-    let Some(path) = dux_feed_path() else {
-        return Vec::new();
-    };
-    let body = match value_for(palette, "dux").and_then(pretty) {
-        Ok(body) => body,
-        Err(e) => return vec![format!("colors     ERROR: {e}")],
-    };
-    let mut log = Vec::new();
-    for attempt in 0..4 {
-        let current = fs::read_to_string(&path).unwrap_or_default();
-        if current == body {
-            if attempt == 0 {
-                log.push(format!("colors     already {}", path.display()));
-            }
-            return log;
-        }
-        if let Err(e) = store::write_file(&path, &body) {
-            log.push(format!("colors     ERROR: {e}"));
-            return log;
-        }
-        if attempt == 0 {
-            log.push(format!("colors     {}", path.display()));
-        }
-        std::thread::sleep(std::time::Duration::from_millis(500));
-    }
-    if fs::read_to_string(&path)
-        .map(|s| s == body)
-        .unwrap_or(false)
-    {
-        log
-    } else {
-        log.push(format!(
-            "colors     ERROR: {} was rewritten by dms",
-            path.display()
-        ));
-        log
-    }
-}
-
-fn cache_dir() -> PathBuf {
-    match std::env::var_os("XDG_CACHE_HOME") {
-        Some(v) if !v.is_empty() => PathBuf::from(v),
-        _ => PathBuf::from(std::env::var_os("HOME").expect("HOME is not set")).join(".cache"),
-    }
-}
-
-fn dms_colors_path() -> Option<PathBuf> {
-    // The producer entry is the single place the dux file is named.
-    config::load()
-        .ok()
-        .and_then(|c| c.producer("dux").ok())
-        .map(|p| config::expand(&p.file))
-}
-
-fn dms_session_path() -> Option<PathBuf> {
-    let state = match std::env::var_os("XDG_STATE_HOME") {
-        Some(v) if !v.is_empty() => PathBuf::from(v),
-        _ => PathBuf::from(std::env::var_os("HOME")?).join(".local/state"),
-    };
-    Some(state.join("dms").join("session.json"))
-}
-
-fn dux_feed_path() -> Option<PathBuf> {
-    dms_colors_path().or_else(|| Some(cache_dir().join("dms").join("dms-colors.json")))
-}
-
-/// Make skwd show the claim's wallpaper. Its own palette is written after this
-/// (the scheme files are the feed), so a re-theme triggered by the apply cannot
-/// leave skwd with colors from the previous palette or its own extractor.
-fn sync_noctalia_wallpaper(palette: &Palette) -> (Vec<String>, bool) {
-    let Some(raw) = &palette.source.wallpaper else {
-        return (Vec::new(), false);
-    };
-    let wallpaper = config::expand(raw).display().to_string();
-    let output = palette.source.output.clone();
-    if noctalia_wallpaper(output.as_deref()).as_deref() == Some(wallpaper.as_str()) {
-        record_noctalia_wallpaper(&wallpaper);
-        return (vec![format!("wallpaper  already {wallpaper}")], false);
-    }
-    let mut command = Command::new("noctalia");
-    command.args(["msg", "wallpaper-set"]);
-    if let Some(output) = &output {
-        command.arg(output);
-    }
-    command.arg(&wallpaper);
-    match command.output() {
-        Ok(out) if out.status.success() => {
-            record_noctalia_wallpaper(&wallpaper);
-            let _ = Command::new("noctalia")
-                .args(["msg", "greeter-sync"])
-                .output();
-            (vec![format!("wallpaper  {wallpaper}")], true)
-        }
-        Ok(out) => (
-            vec![format!(
-                "wallpaper  ERROR: {}",
-                String::from_utf8_lossy(&out.stderr).trim()
-            )],
-            false,
-        ),
-        Err(e) => (
-            vec![format!(
-                "wallpaper  skipped: noctalia is not reachable: {e}"
-            )],
-            false,
-        ),
-    }
-}
-
-fn sync_skwd_wallpaper(palette: &Palette, dir: &Path) -> (Vec<String>, bool) {
-    let Some(raw) = &palette.source.wallpaper else {
-        return (Vec::new(), false);
-    };
-    let wallpaper = config::expand(raw).display().to_string();
-    let outputs_path = dir.join("outputs.json");
-    let outputs: serde_json::Value = fs::read_to_string(&outputs_path)
-        .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
-        .unwrap_or_default();
-    let output = match &palette.source.output {
-        Some(name) => name.clone(),
-        None => match outputs.as_object() {
-            Some(map) if map.len() == 1 => map.keys().next().cloned().unwrap_or_default(),
-            _ => {
-                return (
-                    vec![format!(
-                        "wallpaper  skipped: no --output to place {wallpaper} on skwd"
-                    )],
-                    false,
-                )
-            }
-        },
-    };
-    let current = outputs
-        .get(&output)
-        .and_then(|entry| entry.get("path"))
-        .and_then(serde_json::Value::as_str)
-        .unwrap_or_default();
-    if current == wallpaper {
-        record_skwd_wallpaper(&wallpaper);
-        return (vec![format!("wallpaper  already {wallpaper}")], false);
-    }
-    // A daemon that is not running would fail every retry; say so once instead
-    // of spending the whole retry budget on it.
-    let alive = Command::new("skwd-helm")
-        .args(["current", "--json"])
-        .output()
-        .map(|out| out.status.success())
-        .unwrap_or(false);
-    if !alive {
-        return (
-            vec![format!(
-                "wallpaper  skipped: skwd is not reachable, {wallpaper} not placed"
-            )],
-            false,
-        );
-    }
-    // skwd's static renderer can refuse to come up ("did not become ready and
-    // remain alive") while the output is still handing over, and the same apply
-    // succeeds seconds later. Retry until the output reports the wallpaper, not
-    // just until an exit code says success: the daemon can accept the command
-    // and still show the old image.
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
-    let mut error = String::new();
-    loop {
-        match Command::new("skwd-helm")
-            .args(["apply", &wallpaper, "-o", &output])
-            .output()
-        {
-            Ok(out) if out.status.success() => error.clear(),
-            Ok(out) => error = String::from_utf8_lossy(&out.stderr).trim().to_string(),
-            Err(e) => error = format!("skwd-helm: {e}"),
-        }
-        if skwd_settled(&outputs_path, &output, &wallpaper) {
-            // The daemon writes outputs.json before it finishes the theme pass.
-            // Wait for that pass, then the artifacts overwrite it.
-            wait_skwd_theme_pass(dir, &outputs_path);
-            record_skwd_wallpaper(&wallpaper);
-            return (vec![format!("wallpaper  {wallpaper} ({output})")], true);
-        }
-        if std::time::Instant::now() >= deadline {
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(900));
-    }
-    (
-        vec![format!(
-            "wallpaper  ERROR: skwd did not report {wallpaper} on {output}{}",
-            if error.is_empty() {
-                String::new()
-            } else {
-                format!(": {error}")
-            }
-        )],
-        false,
-    )
-}
-
-/// The wallpaper skwd's state file reports for one output.
-fn skwd_reports(outputs_path: &Path, output: &str) -> Option<String> {
-    fs::read_to_string(outputs_path)
-        .ok()
-        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
-        .and_then(|value| {
-            value
-                .get(output)
-                .and_then(|entry| entry.get("path"))
-                .and_then(serde_json::Value::as_str)
-                .map(str::to_string)
-        })
-}
-
-/// Whether skwd really holds this wallpaper, not just wrote it optimistically.
-/// A failed transition leaves the new path in outputs.json for a moment before
-/// the daemon rolls it back, so one read can pass on a broken apply.
-fn skwd_settled(outputs_path: &Path, output: &str, wallpaper: &str) -> bool {
-    std::thread::sleep(std::time::Duration::from_millis(400));
-    if skwd_reports(outputs_path, output).as_deref() != Some(wallpaper) {
-        return false;
-    }
-    std::thread::sleep(std::time::Duration::from_millis(300));
-    skwd_reports(outputs_path, output).as_deref() == Some(wallpaper)
-}
-
-/// Wait until skwd's theme stage has written the scheme for the apply that
-/// just landed. outputs.json is written first; scheme.json after the theme
-/// pass, with the new palette.
-fn wait_skwd_theme_pass(dir: &Path, outputs_path: &Path) {
-    let applied_at = fs::metadata(outputs_path).and_then(|m| m.modified()).ok();
-    let scheme = dir.join("scheme.json");
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
-    while std::time::Instant::now() < deadline {
-        let scheme_at = fs::metadata(&scheme).and_then(|m| m.modified()).ok();
-        if let (Some(applied_at), Some(scheme_at)) = (applied_at, scheme_at) {
-            if scheme_at >= applied_at {
-                std::thread::sleep(std::time::Duration::from_millis(100));
-                return;
-            }
-        }
-        std::thread::sleep(std::time::Duration::from_millis(100));
-    }
-}
-
-/// Only verbs checked on this machine. A participant without one still gets
-/// its file, so a socket that is down cannot lose the palette.
-fn reload(shell: &str) -> Result<Vec<String>, String> {
-    match shell {
-        "noctalia" => {
-            // config-reload re-reads settings but not the palette file; naming
-            // the custom palette is what makes noctalia repaint from it.
-            let out = Command::new("noctalia")
-                .args(["msg", "color-scheme-set", "custom", "dch"])
-                .output()
-                .map_err(|e| format!("noctalia: {e}"))?;
-            if !out.status.success() {
-                let stderr = String::from_utf8_lossy(&out.stderr);
-                // A shell that is not running has nothing to reload; its
-                // start hook reads the artifact when it boots.
-                if stderr.contains("not running") {
-                    return Ok(vec!["reload skipped: noctalia is not running".into()]);
-                }
-                return Err(format!(
-                    "noctalia msg color-scheme-set custom dch exited with {}: {}",
-                    out.status.code().unwrap_or(-1),
-                    stderr.trim()
-                ));
-            }
-            Ok(vec!["reloaded   noctalia".into()])
-        }
-        other => Err(format!(
-            "{other} has no reload verb dch has verified; its artifact is written, \
-             trigger its own re-theme entry point"
-        )),
-    }
 }
 
 fn run(program: &str, args: &[String]) -> Result<(), String> {

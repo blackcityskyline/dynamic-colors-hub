@@ -8,7 +8,7 @@ DCH also owns the re-theming itself. Templates and their apply scripts live in t
 
 ## Repo Structure
 
-- `src/` - Rust. `main.rs` is the `dch` CLI. `palette.rs` holds the canonical palette and every format conversion. `store.rs` owns the on-disk artifact: locking and atomic replace. `config.rs` reads `~/.config/dch/config.json`, which is what makes `dch publish skwd` and `dch apply noctalia` short. `catalog.rs` owns `~/.config/dch/templates.toml`, the hub's own template list, and translates it into the config matugen needs.
+- `src/` - Rust. `main.rs` is the `dch` CLI and the ordering of a claim, an apply and a paint. `participants/` holds one module per shell: how to read the wallpaper it is showing, hand it the palette, and ask it to repaint. `palette.rs` holds the canonical palette and every format conversion. `store.rs` owns the on-disk artifact: locking and atomic replace. `config.rs` reads `~/.config/dch/config.json`, which is what makes `dch publish skwd` and `dch apply noctalia` short. `catalog.rs` owns `~/.config/dch/templates.toml`, the hub's own template list, and translates it into the config matugen needs.
 - `adapters/` - one file per participant (noctalia, dux, capsule, skwd). Each describes how to silence that shell's own engine and how to hand it the canonical palette.
 - `docs/` - `palette-contract.md` is the spec. `templates.md` is the catalog: import, the switch, render, hooks. Everything else follows from the contract.
 
