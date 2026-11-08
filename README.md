@@ -28,8 +28,8 @@ A shell keeps its own interface - panel, OSD, greeter - and paints nothing else.
 
 The contract, the palette store, the conversion layer, the template catalog and
 all four verbs are implemented and verified against the live palette files and
-the live matugen on this machine. There is still no daemon and no hook installed
-anywhere: `dch` is a command a hook calls, and `adapters/` says which hook.
+the live matugen on this machine. There is still no daemon: `dch` is a command a
+hook calls, and `adapters/` says which hook to install in each participant.
 
 ## Commands
 
@@ -75,7 +75,8 @@ word is the whole hook line.
 
 `dch paint` renders every enabled template with `matugen json` over the hub's
 palette, and matugen runs each template's `post_hook`. It skips the work when the
-palette hash, the mode and the catalog are unchanged - `--force` to redo anyway.
+palette hash, the mode, the catalog and the selected templates are unchanged -
+`--force` to redo anyway.
 
 Templates live in `~/.config/dch/templates.toml`, in the same three fields
 noctalia and dux already use:
@@ -103,11 +104,20 @@ dropping them quietly. Their templates render unedited: matugen reads
 
 ```
 cargo build --release
-cargo test                     # 28 checks over the contract, formats and catalog
-sh tests/functional.sh         # 11 checks over the commands, against the live files
+cargo test                     # 35 checks over the contract, formats and catalog
+sh tests/functional.sh         # 12 checks over the commands, against the live files
+python3 tests/live.py          # six authority/consumer cases on the live desktop
 ```
 
 The functional tier reads the real palettes on this machine and paints one
 imported catalog through the real matugen into a temp dir, so it catches what a
 unit test cannot: that a format matches the file a shell actually writes, and
 that the generated matugen config is one matugen accepts.
+
+The live tier goes one step further and drives the real skwd, dux and noctalia.
+It stops noctalia for the skwd/dux pair, starts it for the pairs that need it,
+waits for the palette and every consumer wallpaper to settle, then restores the
+original wallpaper and noctalia state. Reports land in
+`target/live-tests/<timestamp>/`: `summary.json`, `summary.md`, one directory
+per case with its `report.json` and screenshots. It exits non-zero on a failed
+check.

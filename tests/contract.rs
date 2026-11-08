@@ -130,8 +130,12 @@ fn noctalia_custom_terminal_falls_back_to_base16() {
     // noctalia rejects the whole file when a mode has no terminal object, so a
     // producer that publishes only base16 still gets one.
     assert_eq!(out["dark"]["terminal"]["normal"]["black"], "#5e3f3c");
-    assert_eq!(out["dark"]["terminal"]["bright"]["black"], "#ffb4ab");
-    assert_eq!(out["light"]["terminal"]["bright"]["black"], "#ba1a1a");
+    assert_eq!(out["dark"]["terminal"]["normal"]["red"], "#ffb4ab");
+    assert_eq!(out["light"]["terminal"]["normal"]["red"], "#ba1a1a");
+    assert_eq!(
+        out["dark"]["terminal"]["normal"]["yellow"], "#ffb3ae",
+        "base0A is the yellow in base16, not the eighth ANSI slot"
+    );
     assert_eq!(
         out["dark"]["terminal"]["bright"].get("yellow"),
         None,
@@ -337,9 +341,26 @@ fn a_matugen_palette_folds_lowercase_base16_slots_and_renders_terminals() {
     assert_eq!(palette.base16.light.as_ref().unwrap()["base0A"], "#bbbb00");
     let renderer = palette.to_renderer();
     assert_eq!(
-        renderer["colors"]["terminal_bright_black"]["dark"]["color"],
+        renderer["colors"]["terminal_normal_red"]["dark"]["color"],
         "#ff0000"
     );
+    assert_eq!(
+        renderer["colors"]["terminal_normal_yellow"]["dark"]["color"],
+        "#ffff00"
+    );
+}
+
+#[test]
+fn the_skwd_scheme_carries_only_roles_the_palette_has() {
+    let palette = fixture();
+    let out = palette.to_skwd_scheme();
+
+    assert_eq!(
+        out["colors"].as_object().unwrap().len(),
+        palette.roles.len(),
+        "the hub writes this file and may read it back as skwd's producer output"
+    );
+    assert!(out["dank16"]["color0"].is_object());
 }
 
 #[test]

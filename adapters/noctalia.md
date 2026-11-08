@@ -53,11 +53,13 @@ camelCase keys, and the only thing noctalia reads:
 and `dch apply noctalia` writes it; `noctalia msg color-scheme-set custom dch`
 makes it the authority.
 
-The terminal block comes from the `terminal_*` roles and from nothing else. The
-shell's `normal.red` is not `base01`, which is a surface: measured in
-`~/.config/capsule/palettes/skwd.json`, `terminal_normal_red` is `#ffb4ab` while
-`base01` is `#1c1b1e`. A palette without `terminal_*` roles gets no terminal
-block, which `dch` reports instead of papering over with base16.
+The terminal block starts from the `terminal_*` roles and fills the ones the
+palette omits from `base16` through base16-shell's ANSI mapping: `base08` is the
+red, `base0A` the yellow, `base00` the black, and so on. Measured in
+`~/.config/capsule/palettes/skwd.json`, `terminal_normal_red` is `#ffb4ab`, the
+same color as `base08`; `base01` is a surface, and reading it as the shell's red
+was the old bug. A palette with neither `terminal_*` roles nor `base16` gets no
+block, and `dch` reports it.
 
 There is no second artifact for templates. noctalia used to need a flat token
 map because its runner took one; matugen takes the generated palette itself.

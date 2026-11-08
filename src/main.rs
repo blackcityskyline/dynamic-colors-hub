@@ -537,8 +537,17 @@ fn hook_dux(parsed: &Parsed, verb: &str) -> Result<String, String> {
 
 /// A daemon that restores or re-themes after the hook can land on top of the
 /// files the hub just wrote. Apply once more after it settles: the content
-/// check makes the second pass a no-op unless something got overwritten.
+/// check makes the second pass a no-op unless something got overwritten. The
+/// same-wallpaper path arrives before skwd's theme pass, so wait for that pass
+/// first or the heal runs against the previous scheme and the daemon wins.
 fn heal_skwd(parsed: &Parsed) -> Result<String, String> {
+    let participant = config::load()?.participant("skwd");
+    let dir = participant
+        .dir
+        .as_deref()
+        .map(config::expand)
+        .unwrap_or_else(|| store::applied_dir("skwd"));
+    wait_skwd_theme_pass(&dir, &dir.join("outputs.json"));
     let first = apply_named("skwd", parsed)?;
     std::thread::sleep(std::time::Duration::from_millis(1200));
     let second = apply_named("skwd", parsed)?;
@@ -886,9 +895,22 @@ fn paint(parsed: &Parsed) -> Result<String, String> {
     paint_with(&palette, &parsed.operands, parsed.force).map(|log| log.join("\n"))
 }
 
+/// Paint idempotency key. The selected ids are part of it: painting one
+/// template must not make a later "paint everything" look done, or the other
+/// templates never render.
+fn paint_stamp(palette: &Palette, catalog_digest: &str, chosen: &[&String]) -> String {
+    let selected: Vec<&str> = chosen.iter().map(|id| id.as_str()).collect();
+    format!(
+        "{} {} {catalog_digest} {}",
+        palette.hash,
+        palette.mode.as_str(),
+        digest(&selected.join(","))
+    )
+}
+
 /// Render the named templates, or every enabled one when none are named. The
-/// stamp carries the palette hash, the mode and the catalog digest, so
-/// enabling a template repaints just as a new palette does.
+/// stamp carries the palette hash, the mode, the catalog digest and the
+/// selection, so enabling a template repaints and a subset paint stays a subset.
 fn paint_with(palette: &Palette, ids: &[String], force: bool) -> Result<Vec<String>, String> {
     let loaded = catalog::load()?;
     if loaded.templates.is_empty() {
@@ -927,12 +949,8 @@ fn paint_with(palette: &Palette, ids: &[String], force: bool) -> Result<Vec<Stri
 
     let dir = store::state_dir();
     let stamp_path = dir.join("painted.stamp");
-    let stamp = format!(
-        "{} {} {}",
-        palette.hash,
-        palette.mode.as_str(),
-        digest(&toml::to_string_pretty(&loaded).map_err(|e| e.to_string())?)
-    );
+    let catalog_digest = digest(&toml::to_string_pretty(&loaded).map_err(|e| e.to_string())?);
+    let stamp = paint_stamp(palette, &catalog_digest, &chosen);
     if !force
         && fs::read_to_string(&stamp_path)
             .map(|s| s == stamp)
@@ -1306,58 +1324,86 @@ fn sync_skwd_wallpaper(palette: &Palette, dir: &Path) -> (Vec<String>, bool) {
         record_skwd_wallpaper(&wallpaper);
         return (vec![format!("wallpaper  already {wallpaper}")], false);
     }
-    // skwd's standalone transition renderer can fail to come up on a cold
-    // start; the same apply succeeds a moment later.
-    let mut attempt = 0;
-    let applied = loop {
-        attempt += 1;
-        let out = Command::new("skwd-helm")
-            .args(["apply", &wallpaper, "-o", &output])
-            .output();
-        match out {
-            Ok(out) if !out.status.success() && attempt < 3 => {
-                std::thread::sleep(std::time::Duration::from_millis(800));
-            }
-            out => break out,
-        }
-    };
-    match applied
-    {
-        Ok(out) if out.status.success() => {
-            // The daemon writes outputs.json before it finishes the theme pass.
-            // Wait for that pass, then the artifacts overwrite it.
-            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
-            while std::time::Instant::now() < deadline {
-                let seen = fs::read_to_string(&outputs_path)
-                    .ok()
-                    .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
-                    .and_then(|v| v.get(&output).and_then(|e| e.get("path")).and_then(|p| p.as_str()).map(str::to_string));
-                if seen.as_deref() == Some(wallpaper.as_str()) {
-                    wait_skwd_theme_pass(dir, &outputs_path);
-                    record_skwd_wallpaper(&wallpaper);
-                    return (vec![format!("wallpaper  {wallpaper} ({output})")], true);
-                }
-                std::thread::sleep(std::time::Duration::from_millis(100));
-            }
-            (
-                vec![format!(
-                    "wallpaper  ERROR: skwd did not report {wallpaper} on {output}"
-                )],
-                false,
-            )
-        }
-        Ok(out) => (
+    // A daemon that is not running would fail every retry; say so once instead
+    // of spending the whole retry budget on it.
+    let alive = Command::new("skwd-helm")
+        .args(["current", "--json"])
+        .output()
+        .map(|out| out.status.success())
+        .unwrap_or(false);
+    if !alive {
+        return (
             vec![format!(
-                "wallpaper  ERROR: {}",
-                String::from_utf8_lossy(&out.stderr).trim()
+                "wallpaper  skipped: skwd is not reachable, {wallpaper} not placed"
             )],
             false,
-        ),
-        Err(e) => (
-            vec![format!("wallpaper  ERROR: skwd-helm: {e}")],
-            false,
-        ),
+        );
     }
+    // skwd's static renderer can refuse to come up ("did not become ready and
+    // remain alive") while the output is still handing over, and the same apply
+    // succeeds seconds later. Retry until the output reports the wallpaper, not
+    // just until an exit code says success: the daemon can accept the command
+    // and still show the old image.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    let mut error = String::new();
+    loop {
+        match Command::new("skwd-helm")
+            .args(["apply", &wallpaper, "-o", &output])
+            .output()
+        {
+            Ok(out) if out.status.success() => error.clear(),
+            Ok(out) => error = String::from_utf8_lossy(&out.stderr).trim().to_string(),
+            Err(e) => error = format!("skwd-helm: {e}"),
+        }
+        if skwd_settled(&outputs_path, &output, &wallpaper) {
+            // The daemon writes outputs.json before it finishes the theme pass.
+            // Wait for that pass, then the artifacts overwrite it.
+            wait_skwd_theme_pass(dir, &outputs_path);
+            record_skwd_wallpaper(&wallpaper);
+            return (vec![format!("wallpaper  {wallpaper} ({output})")], true);
+        }
+        if std::time::Instant::now() >= deadline {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(900));
+    }
+    (
+        vec![format!(
+            "wallpaper  ERROR: skwd did not report {wallpaper} on {output}{}",
+            if error.is_empty() {
+                String::new()
+            } else {
+                format!(": {error}")
+            }
+        )],
+        false,
+    )
+}
+
+/// The wallpaper skwd's state file reports for one output.
+fn skwd_reports(outputs_path: &Path, output: &str) -> Option<String> {
+    fs::read_to_string(outputs_path)
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        .and_then(|value| {
+            value
+                .get(output)
+                .and_then(|entry| entry.get("path"))
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_string)
+        })
+}
+
+/// Whether skwd really holds this wallpaper, not just wrote it optimistically.
+/// A failed transition leaves the new path in outputs.json for a moment before
+/// the daemon rolls it back, so one read can pass on a broken apply.
+fn skwd_settled(outputs_path: &Path, output: &str, wallpaper: &str) -> bool {
+    std::thread::sleep(std::time::Duration::from_millis(400));
+    if skwd_reports(outputs_path, output).as_deref() != Some(wallpaper) {
+        return false;
+    }
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    skwd_reports(outputs_path, output).as_deref() == Some(wallpaper)
 }
 
 /// Wait until skwd's theme stage has written the scheme for the apply that
@@ -1476,4 +1522,41 @@ fn pretty(value: serde_json::Value) -> Result<String, String> {
 fn fail(error: &str, code: i32) -> ! {
     eprintln!("dch: {error}");
     std::process::exit(code)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use dch::palette::Base16;
+
+    fn palette() -> Palette {
+        Palette {
+            version: dch::palette::SUPPORTED_VERSION,
+            seq: 1,
+            hash: "sha256:0".into(),
+            mode: Mode::Dark,
+            source: Source {
+                producer: "p".into(),
+                engine: "e".into(),
+                wallpaper: None,
+                output: None,
+                claimed_at: None,
+            },
+            roles: Default::default(),
+            base16: Base16::default(),
+        }
+    }
+
+    #[test]
+    fn a_targeted_paint_stamp_does_not_cover_the_full_catalog() {
+        let palette = palette();
+        let a = "a".to_string();
+        let b = "b".to_string();
+
+        let one = paint_stamp(&palette, "catalog", &[&a]);
+        let all = paint_stamp(&palette, "catalog", &[&a, &b]);
+
+        assert_ne!(one, all, "a subset paint must not stamp the whole catalog");
+        assert_eq!(one, paint_stamp(&palette, "catalog", &[&a]));
+    }
 }

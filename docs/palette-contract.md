@@ -152,7 +152,7 @@ wallpaper. Because it is a renderer here, no second color engine exists.
 
 - **The switch is `enabled`, and it is the only one.** A shell's own template lists are not consulted; joining a shell means emptying them.
 - **A template's `post_hook` is part of the hub.** It runs at paint time, through the user's shell, exactly as the shell's own runner used to run it.
-- **Idempotency covers the catalog too.** The stamp is `hash + mode + catalog digest`, so flipping a switch repaints and an unchanged palette does not. `--force` overrides.
+- **Idempotency covers the catalog too.** The stamp is `hash + mode + catalog digest + the ids selected`, so flipping a switch repaints, a targeted `dch paint <id>` does not mark the rest as painted, and an unchanged palette does not. `--force` overrides.
 - **`{{ mode }}` inside a hook is substituted by the hub**, because matugen renders template bodies and not hook strings. Inside a body it is matugen's own variable.
 - **Portability was measured, not assumed.** Every template on this machine addresses `colors.<role>.default.<format>`, which matugen reads unchanged, `| set_alpha: N` included. Three templates in noctalia's catalogs use `rgb_csv` and `darken`, formats only noctalia has; `rgb_csv` is `rgb | replace: "rgb(", "" | replace: ")", ""`, and `darken` has no equivalent and needs the body rewritten.
 - **Import reports what it cannot carry.** `undo_hook`, `post_action` and `hook_async` belong to noctalia's runner and are named in the output rather than dropped in silence; `_dynamic` paths are resolved once and stored literally.
@@ -255,9 +255,11 @@ round-trips completely.
 ### Consumer: noctalia custom palette file
 
 `~/.config/noctalia/palettes/skwd-wall.json`, and `dch apply noctalia` writes it
-as `dch.json`. Mode-keyed, camelCase: 16 `m*` roles plus a terminal block built
-from the `terminal_*` roles. The block is role-derived and never base16-derived -
-`base01` is a surface, not the shell's red.
+as `dch.json`. Mode-keyed, camelCase: 16 `m*` roles plus a terminal block. The
+block uses the `terminal_*` roles the palette published and fills the rest from
+`base16` through base16-shell's ANSI mapping (`base08` is the red, `base0A` the
+yellow, `base00` the black). Matching `base00..base0F` to ANSI 0..15 by index is
+wrong - `base01` is a surface, not the shell's red.
 
 ```json
 {

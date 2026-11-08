@@ -67,8 +67,10 @@ instead (see Feed).
 
 DCH writes skwd's own artifacts after the palette is final:
 
-- `~/.cache/skwd-wall-v2/scheme.json` - renderer palette plus `dank16`
-  (`dch render skwd`).
+- `~/.cache/skwd-wall-v2/scheme.json` - the canonical roles and base16 plus
+  `dank16` (`dch render skwd`). skwd writes this file too, so the feed carries no
+  role the palette does not have: a read-back must be the same palette, not a
+  synthesized one.
 - `~/.cache/skwd-wall-v2/skwd-colors.json` and `colors.json` - the flat
   nine-color file skwd's widgets read (`dch render skwd-colors`).
 

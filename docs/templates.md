@@ -62,8 +62,10 @@ nothing. `[catalog.<name>]` is metadata and is not imported.
 
 1. Load the canonical palette (or `--path`), optionally override the mode.
 2. Pick the named ids, or every enabled template.
-3. Compare `painted.stamp`: palette hash + mode + catalog digest. Unchanged means
-   no render, no hook, no output. `--force` overrides.
+3. Compare `painted.stamp`: palette hash + mode + catalog digest + the ids
+   selected. Unchanged means no render, no hook, no output; a targeted
+   `dch paint <id>` stamps only that selection, so a later bare `dch paint`
+   still renders the rest. `--force` overrides.
 4. Write `matugen-palette.json` and a generated `matugen.toml` into
    `$XDG_STATE_HOME/dch/`.
 5. Run `matugen -c matugen.toml json matugen-palette.json`, which renders every

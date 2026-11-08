@@ -222,11 +222,13 @@ impl Palette {
         Value::Object(out)
     }
 
-    /// skwd-wall's scheme file: the renderer palette plus the `dank16` block
-    /// its terminal integrations read. The role set is a superset, so skwd
-    /// takes the roles it knows and ignores the rest.
+    /// skwd-wall's scheme file: the canonical roles and base16 plus the
+    /// `dank16` block its terminal integrations read. It is `to_noctalia`, not
+    /// `to_renderer`: the hub writes this file and skwd writes it too, so the
+    /// hub can read it back as the producer. Carrying synthesized roles would
+    /// make that round trip look like new colors.
     pub fn to_skwd_scheme(&self) -> Value {
-        let mut out = self.to_renderer();
+        let mut out = self.to_noctalia();
         if let Some(dank16) = self.to_dux().get("dank16").cloned() {
             if let Some(map) = out.as_object_mut() {
                 map.insert("dank16".into(), dank16);
@@ -259,7 +261,8 @@ impl Palette {
     /// dux custom theme file: mode-keyed maps keyed by the role names Common/
     /// Theme.qml reads. A raw matugen role name (on_surface) binds to nothing
     /// and dux silently falls back, so the names are translated, not copied.
-    pub fn to_dux_theme(&self) -> Value {        let mut out = Map::new();
+    pub fn to_dux_theme(&self) -> Value {
+        let mut out = Map::new();
         for mode in [Mode::Dark, Mode::Light] {
             let mut side = Map::new();
             for (role, key) in DUX_THEME_ROLES {
@@ -309,33 +312,32 @@ impl Palette {
         Value::Object(out)
     }
 
-    /// The 22 terminal roles, read from the producer's own claim when it has
-    /// them. Otherwise they come from the two ramps the hub already holds: the
-    /// 16 ANSI slots of `base16` (0-7 normal, 8-15 bright, which is what
-    /// dux's `dank16` is) and the six names matugen takes from the material
-    /// roles. A palette with neither contributes nothing and a terminal
-    /// template then fails in matugen, which is the honest answer.
+    /// The 22 terminal roles. The ANSI ramp comes from `base16` through the
+    /// base16-shell mapping; the six named roles come from the material roles.
+    /// Consumers prefer a `terminal_*` role the palette already has, so this
+    /// only fills what the producer did not publish. A palette with neither
+    /// contributes nothing and a terminal template then fails in matugen,
+    /// which is the honest answer.
     fn terminal_roles(&self) -> BTreeMap<String, Swatch> {
         let mut out = BTreeMap::new();
-        if self.roles.contains_key("terminal_normal_black") {
-            return out;
-        }
-        for (prefix, first) in [("terminal_normal", 0usize), ("terminal_bright", 8)] {
-            for (step, name) in TERMINAL_RAMP.iter().enumerate() {
-                let slot = format!("base{:02X}", first + step);
-                let dark = self.base16.dark.as_ref().and_then(|s| s.get(&slot));
-                let light = self.base16.light.as_ref().and_then(|s| s.get(&slot));
-                if dark.is_none() && light.is_none() {
-                    continue;
-                }
-                out.insert(
-                    format!("{prefix}_{name}"),
-                    Swatch {
-                        dark: dark.cloned().unwrap_or_default(),
-                        light: light.cloned().unwrap_or_default(),
-                    },
-                );
+        for (ansi, slot) in ANSI_FROM_BASE16.iter().enumerate() {
+            let dark = self.base16.dark.as_ref().and_then(|s| s.get(*slot));
+            let light = self.base16.light.as_ref().and_then(|s| s.get(*slot));
+            if dark.is_none() && light.is_none() {
+                continue;
             }
+            let prefix = if ansi < 8 {
+                "terminal_normal"
+            } else {
+                "terminal_bright"
+            };
+            out.insert(
+                format!("{prefix}_{}", TERMINAL_RAMP[ansi % 8]),
+                Swatch {
+                    dark: dark.cloned().unwrap_or_default(),
+                    light: light.cloned().unwrap_or_default(),
+                },
+            );
         }
         for (role, from) in [
             ("terminal_background", "background"),
@@ -355,12 +357,10 @@ impl Palette {
     /// noctalia's terminal block, captured from
     /// ~/.config/noctalia/palettes/skwd-wall.json.
     ///
-    /// Only `terminal_*` roles fill it. The shell's red is not `base01`, which
-    /// is a surface, so a palette that never published terminal roles gets no
-    /// block at all rather than a base16 ramp wearing terminal names.
-    /// noctalia's custom-palette parser rejects a file whose dark side has no
-    /// terminal object, so the ANSI ramp is derived from base16 when the
-    /// producer did not carry the `terminal_*` roles itself.
+    /// `terminal_*` roles the palette published win; the rest come from the
+    /// base16 ANSI mapping. noctalia's custom-palette parser rejects a file
+    /// whose dark side has no terminal object, so a producer that only
+    /// published base16 still gets a block.
     fn noctalia_terminal(&self, mode: Mode, extra: &BTreeMap<String, Swatch>) -> Option<Value> {
         let hex_of = |role: &str| -> Option<String> {
             self.roles
@@ -650,6 +650,14 @@ fn base16_from_terminal(roles: &BTreeMap<String, Swatch>) -> Base16 {
 /// The eight ANSI names, in the order noctalia writes them.
 const TERMINAL_RAMP: &[&str] = &[
     "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
+];
+
+/// ANSI 0..15 -> base16 slot, in base16-shell's mapping. base16 orders slots by
+/// intent (base08 is the red), not by ANSI number: reading `base00..base0F` as
+/// colors 0..15 puts a surface where the shell's red belongs.
+const ANSI_FROM_BASE16: [&str; 16] = [
+    "base00", "base08", "base0B", "base0A", "base0D", "base0E", "base0C", "base05", "base03",
+    "base09", "base01", "base02", "base04", "base06", "base0F", "base07",
 ];
 
 /// dux's theme object, read from ~/.config/dms.../Common/Theme.qml. Keys that

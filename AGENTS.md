@@ -49,6 +49,7 @@ These are the load-bearing decisions. Violating one reintroduces the bug the pro
 - No `cargo test` reads or writes anything under `$HOME`. The store is exercised through a temp dir path passed in.
 - No `cargo test` spawns a shell, compositor, or another participant.
 - `tests/functional.sh` is the second tier and breaks both rules on purpose: it reads the live palettes, and one check paints an imported catalog through the real `matugen`. It writes nothing outside its temp dir - template output paths are redirected there, and the imported `post_hook`s are not copied. Run it after any change to `apply`, `publish`, `paint`, the catalog or a format.
+- `tests/live.py` is the third tier: six authority/consumer cases on this machine's real desktop (skwd, dux, noctalia). It stops and starts noctalia on purpose, moves the real wallpaper, and restores both at the end. Results go to `target/live-tests/<timestamp>/` as `summary.json`, `summary.md` and one report per case; it exits non-zero on a failed check. Run it after a change to `claim`, `apply` or an adapter hook.
 
 ## Commit Messages
 
