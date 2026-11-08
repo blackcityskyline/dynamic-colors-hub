@@ -357,6 +357,21 @@ def check(case, before, after, image, settled):
     put("terminal", "yellow = base0A", normal.get("yellow") == base16.get("base0A"),
         f'{normal.get("yellow")} vs {base16.get("base0A")}'.strip())
 
+    put_artifact_checks(put)
+    put_template_checks(put, before, after)
+
+    paths = after["wallpapers"]
+    put("wallpapers", "dms", paths.get("dms") == str(image), paths.get("dms"))
+    put("wallpapers", "skwd", paths.get("skwd") == str(image), paths.get("skwd"))
+    if case["noctalia"]:
+        put("wallpapers", "noctalia", paths.get("noctalia") == str(image),
+            paths.get("noctalia"))
+
+    return checks
+
+
+def put_artifact_checks(put):
+    """Every participant artifact must equal what the hub renders for it."""
     for name, (path, target) in ARTIFACTS.items():
         expected, error = render(target)
         try:
@@ -371,13 +386,9 @@ def check(case, before, after, image, settled):
             detail = f"differs {error or ''}".strip()
         put("artifacts", name, actual is not None and actual == expected, detail)
 
-    paths = after["wallpapers"]
-    put("wallpapers", "dms", paths.get("dms") == str(image), paths.get("dms"))
-    put("wallpapers", "skwd", paths.get("skwd") == str(image), paths.get("skwd"))
-    if case["noctalia"]:
-        put("wallpapers", "noctalia", paths.get("noctalia") == str(image),
-            paths.get("noctalia"))
 
+def put_template_checks(put, before, after):
+    """The templates ran: their outputs moved and the folder SVGs follow."""
     changed = [path for path, digest in after["files"].items()
                if before["files"].get(path) != digest]
     put("templates", "outputs changed", len(changed) >= 3,
@@ -397,7 +408,6 @@ def check(case, before, after, image, settled):
     got = [value[1:] for value in hexes(svg)]
     put("templates", "tahoe folder recolored", target is not None and target in got,
         f"theme {theme}; target #{target}; svg has {got[:8]}")
-    return checks
 
 
 def preflight(cases, wallpapers):

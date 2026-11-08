@@ -107,6 +107,7 @@ cargo build --release
 cargo test                     # 35 checks over the contract, formats and catalog
 sh tests/functional.sh         # 12 checks over the commands, against the live files
 python3 tests/live.py          # six authority/consumer cases on the live desktop
+python3 tests/wallpaper.py     # no shell: plain backend, matugen, no hooks
 ```
 
 The functional tier reads the real palettes on this machine and paints one
@@ -121,3 +122,12 @@ original wallpaper and noctalia state. Reports land in
 `target/live-tests/<timestamp>/`: `summary.json`, `summary.md`, one directory
 per case with its `report.json` and screenshots. It exits non-zero on a failed
 check.
+
+The no-shell tier runs the same pattern without any shell: it stops dms, skwd
+and noctalia, starts a plain backend (`awww`, `swww` or `swaybg` - auto-detected),
+then calls `dch-wall` directly. There is no system hook there, so `dch-wall`
+runs `dch apply` itself, which is the same call a shell hook makes. It checks
+that matugen claimed the palette, that the producer file matches the canonical
+one, that the template outputs and their scripts ran, and that a second run of
+the same image is an echo with no repaint. Reports go to the same
+`target/live-tests/<timestamp>/` tree. `--backend swaybg` picks the fallback.
