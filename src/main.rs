@@ -99,7 +99,17 @@ struct Parsed {
     reload: bool,
 }
 
-const BOOLEAN_FLAGS: &[&str] = &["force", "reload"];
+const VALUE_FLAGS: &[&str] = &[
+    "path",
+    "dir",
+    "producer",
+    "engine",
+    "wallpaper",
+    "output",
+    "role",
+    "post-hook",
+    "mode",
+];
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -174,13 +184,21 @@ fn parse(args: &[String]) -> Result<Parsed, String> {
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         if let Some(flag) = arg.strip_prefix("--") {
-            if BOOLEAN_FLAGS.contains(&flag) {
-                match flag {
-                    "force" => parsed.force = true,
-                    "reload" => parsed.reload = true,
-                    _ => unreachable!(),
+            match flag {
+                "force" => {
+                    parsed.force = true;
+                    continue;
                 }
-                continue;
+                "reload" => {
+                    parsed.reload = true;
+                    continue;
+                }
+                _ => {}
+            }
+            // Check the name before taking the next argument, or a typo eats
+            // the operand that follows it.
+            if !VALUE_FLAGS.contains(&flag) {
+                return Err(format!("unknown option: --{flag}"));
             }
             let value = iter
                 .next()
@@ -332,7 +350,7 @@ fn source_from(parsed: &Parsed) -> Result<Source, String> {
 /// The two verbs that read a participant's file differ only in whether the
 /// result is printed or stored. `dch publish skwd` is the same call with the
 /// producer taken from config.json.
-fn produce(parsed: &Parsed) -> Result<Palette, String> {
+fn produce(parsed: &Parsed, fallback_mode: Mode) -> Result<Palette, String> {
     let (format, file, source) = match parsed.operands.len() {
         2 => (
             parsed.operands[0].clone(),
@@ -359,7 +377,7 @@ fn produce(parsed: &Parsed) -> Result<Palette, String> {
         serde_json::from_str(&text).map_err(|e| format!("{file}: malformed JSON: {e}"))?;
     match format.as_str() {
         "noctalia" | "capsule" => Palette::from_noctalia(&value, source),
-        "noctalia-flat" => Palette::from_noctalia_flat(&value, source),
+        "noctalia-flat" => Palette::from_noctalia_flat(&value, source, fallback_mode),
         "matugen" => Palette::from_matugen(&value, source),
         "dux" => Palette::from_dux(&value, source),
         other => Err(format!("unknown palette format: {other}")),
@@ -370,13 +388,31 @@ fn file_of(raw: &str) -> String {
     config::expand(raw).display().to_string()
 }
 
+fn current_mode(path: &Path) -> Mode {
+    store::read(path)
+        .map(|palette| palette.mode)
+        .unwrap_or(Mode::Dark)
+}
+
 fn import(parsed: &Parsed) -> Result<String, String> {
-    pretty(serde_json::to_value(produce(parsed)?).map_err(|e| e.to_string())?)
+    let fallback = current_mode(&store::palette_path());
+    pretty(serde_json::to_value(produce(parsed, fallback)?).map_err(|e| e.to_string())?)
 }
 
 fn publish(parsed: &Parsed) -> Result<String, String> {
     let path = parsed.path.clone().unwrap_or_else(store::palette_path);
-    let mut palette = produce(parsed)?;
+    // Only a missing artifact starts a new chain. A malformed one is refused
+    // loudly instead of being overwritten with seq 1.
+    let current = if path.exists() {
+        Some(store::read(&path)?)
+    } else {
+        None
+    };
+    let fallback = current
+        .as_ref()
+        .map(|palette| palette.mode)
+        .unwrap_or(Mode::Dark);
+    let mut palette = produce(parsed, fallback)?;
     // A producer file without a mode (noctalia's flat output) keeps the mode
     // the hub is already in; the palette carries both sides either way.
     if let Some(mode) = parsed.mode {
@@ -384,9 +420,7 @@ fn publish(parsed: &Parsed) -> Result<String, String> {
     }
     // A claim outranks what is stored even when the colors match: the wallpaper
     // moved, and seq is the only record that it moved.
-    palette.seq = store::read(&path)
-        .map(|current| current.seq + 1)
-        .unwrap_or(1);
+    palette.seq = current.map(|palette| palette.seq + 1).unwrap_or(1);
     palette.source.claimed_at = Some(
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -444,7 +478,9 @@ fn claim(parsed: &Parsed) -> Result<String, String> {
     let producer = config.producer(&shell)?;
     let (wallpaper, output, applied_at) = observe(&shell, parsed, canonical.as_ref())?;
     let Some(wallpaper) = wallpaper else {
-        return Ok(format!("claim {shell}: no wallpaper to read; nothing claimed"));
+        return Ok(format!(
+            "claim {shell}: no wallpaper to read; nothing claimed"
+        ));
     };
     let explicit = parsed.wallpaper.is_some() || noctalia_event_path().is_some();
 
@@ -479,7 +515,10 @@ fn claim(parsed: &Parsed) -> Result<String, String> {
         // start. No event path (or the path the hub last fed) is a restore:
         // sync it to the authority instead of stealing it.
         if shell == "noctalia"
-            && (!explicit || noctalia_recorded().map(|last| last == wallpaper).unwrap_or(true))
+            && (!explicit
+                || noctalia_recorded()
+                    .map(|last| last == wallpaper)
+                    .unwrap_or(true))
         {
             return apply_named("noctalia", parsed);
         }
@@ -556,11 +595,13 @@ fn heal_skwd(parsed: &Parsed) -> Result<String, String> {
 
 /// The wallpaper a participant is showing right now, the output it is on, and
 /// when the participant last applied it.
+type Observation = (Option<String>, Option<String>, Option<SystemTime>);
+
 fn observe(
     shell: &str,
     parsed: &Parsed,
     canonical: Option<&Palette>,
-) -> Result<(Option<String>, Option<String>, Option<SystemTime>), String> {
+) -> Result<Observation, String> {
     if shell == "noctalia" {
         let output = parsed
             .output
@@ -578,7 +619,11 @@ fn observe(
     }
 
     if shell == "dux" {
-        let wallpaper = match parsed.wallpaper.clone().or_else(|| parsed.operands.get(1).cloned()) {
+        let wallpaper = match parsed
+            .wallpaper
+            .clone()
+            .or_else(|| parsed.operands.get(1).cloned())
+        {
             Some(path) => Some(path),
             None => match Command::new("dms")
                 .args(["ipc", "call", "wallpaper", "get"])
@@ -641,10 +686,7 @@ fn observe(
     Ok((wallpaper, Some(output), applied_at))
 }
 
-/// skwd rewrites outputs.json both when it applies a new wallpaper and when it
-/// restores the old one on start, so mtime cannot tell them apart. The hub
-/// records the last wallpaper it saw skwd showing; a restore reproduces it,
-/// a user change does not.
+/// noctalia's own wallpaper events carry the path and connector in the env.
 fn noctalia_event_path() -> Option<String> {
     std::env::var("NOCTALIA_WALLPAPER_PATH")
         .ok()
@@ -739,8 +781,14 @@ fn skwd_recorded() -> Option<String> {
         .filter(|text| !text.is_empty())
 }
 
+/// skwd rewrites outputs.json both when it applies a new wallpaper and when it
+/// restores the old one on start, so mtime cannot tell them apart. The hub
+/// records the last wallpaper it saw skwd showing; a restore reproduces it, a
+/// user change does not. No record means the first real change: it is a claim.
 fn skwd_restored_old(wallpaper: &str) -> bool {
-    skwd_recorded().map(|last| last == wallpaper).unwrap_or(true)
+    skwd_recorded()
+        .map(|last| last == wallpaper)
+        .unwrap_or(false)
 }
 
 fn record_skwd_wallpaper(wallpaper: &str) {
@@ -775,11 +823,7 @@ fn apply(parsed: &Parsed) -> Result<String, String> {
     let palette = read_canonical(parsed)?;
     let all = parsed.operands.is_empty();
     let shells: Vec<String> = if all {
-        config::load()?
-            .participants
-            .keys()
-            .cloned()
-            .collect()
+        config::load()?.participants.keys().cloned().collect()
     } else {
         parsed.operands.clone()
     };
@@ -797,7 +841,9 @@ fn apply(parsed: &Parsed) -> Result<String, String> {
     // The hub applies the templates itself. A shell that was named on the
     // command line is being reconfigured, not repainted, so it stops there.
     if all {
-        log.extend(paint_with(&palette, &[], parsed.force)?);
+        // A bare apply is a hook line: a palette with no templates to paint is
+        // a valid state, not a failed hook. `dch paint` still refuses.
+        log.extend(paint_with(&palette, &[], parsed.force, false)?);
     }
     Ok(log.join("\n"))
 }
@@ -834,9 +880,11 @@ fn apply_one(shell: &str, palette: &Palette, parsed: &Parsed) -> Result<Vec<Stri
             Ok((*target, *name, body))
         })
         .collect::<Result<_, String>>()?;
-    let complete = expected
-        .iter()
-        .all(|(_, name, body)| fs::read_to_string(dir.join(name)).map(|s| &s == body).unwrap_or(false));
+    let complete = expected.iter().all(|(_, name, body)| {
+        fs::read_to_string(dir.join(name))
+            .map(|s| &s == body)
+            .unwrap_or(false)
+    });
 
     // The palette carries the wallpaper, and dux reports it to its greeter and
     // lockscreen. Check the live value every time: a stamp survives reboots,
@@ -892,7 +940,7 @@ fn paint(parsed: &Parsed) -> Result<String, String> {
     if let Some(mode) = parsed.mode {
         palette.mode = mode;
     }
-    paint_with(&palette, &parsed.operands, parsed.force).map(|log| log.join("\n"))
+    paint_with(&palette, &parsed.operands, parsed.force, true).map(|log| log.join("\n"))
 }
 
 /// Paint idempotency key. The selected ids are part of it: painting one
@@ -911,9 +959,20 @@ fn paint_stamp(palette: &Palette, catalog_digest: &str, chosen: &[&String]) -> S
 /// Render the named templates, or every enabled one when none are named. The
 /// stamp carries the palette hash, the mode, the catalog digest and the
 /// selection, so enabling a template repaints and a subset paint stays a subset.
-fn paint_with(palette: &Palette, ids: &[String], force: bool) -> Result<Vec<String>, String> {
+fn paint_with(
+    palette: &Palette,
+    ids: &[String],
+    force: bool,
+    strict: bool,
+) -> Result<Vec<String>, String> {
     let loaded = catalog::load()?;
     if loaded.templates.is_empty() {
+        if !strict {
+            return Ok(vec![format!(
+                "templates  none in {}; nothing painted",
+                catalog::path().display()
+            )]);
+        }
         return Err(format!(
             "{} is empty: add one with `dch template add`, import one with `dch template import`",
             catalog::path().display()
@@ -933,6 +992,13 @@ fn paint_with(palette: &Palette, ids: &[String], force: bool) -> Result<Vec<Stri
             .collect::<Result<Vec<_>, _>>()?
     };
     if chosen.is_empty() {
+        if !strict {
+            return Ok(vec![format!(
+                "templates  none enabled; {} has {} of them off",
+                catalog::path().display(),
+                loaded.templates.len()
+            )]);
+        }
         return Err(format!(
             "no template is enabled; {} has {} of them off",
             catalog::path().display(),
@@ -965,7 +1031,10 @@ fn paint_with(palette: &Palette, ids: &[String], force: bool) -> Result<Vec<Stri
         &serde_json::to_string_pretty(&palette.to_renderer()).map_err(|e| e.to_string())?,
     )?;
     let config_file = dir.join("matugen.toml");
-    store::write_file(&config_file, &loaded.matugen_config(&chosen, palette.mode.as_str()))?;
+    store::write_file(
+        &config_file,
+        &loaded.matugen_config(&chosen, palette.mode.as_str()),
+    )?;
 
     run(
         "matugen",
@@ -1079,23 +1148,27 @@ fn template(parsed: &Parsed) -> Result<String, String> {
             }
             let mut log = Vec::new();
             for raw in &manifests {
-            let manifest = config::expand(raw);
-            for entry in catalog::import(&manifest)? {
-                let paths = entry.template.output_path.paths();
-                let unusable = entry.template.input_path.is_empty()
-                    || paths.is_empty()
-                    || paths.iter().any(|path| path.is_empty());
-                if unusable {
-                    log.push(format!("skipped    {}: {}", entry.id, entry.notes.join("; ")));
-                    continue;
+                let manifest = config::expand(raw);
+                for entry in catalog::import(&manifest)? {
+                    let paths = entry.template.output_path.paths();
+                    let unusable = entry.template.input_path.is_empty()
+                        || paths.is_empty()
+                        || paths.iter().any(|path| path.is_empty());
+                    if unusable {
+                        log.push(format!(
+                            "skipped    {}: {}",
+                            entry.id,
+                            entry.notes.join("; ")
+                        ));
+                        continue;
+                    }
+                    let fresh = loaded.add(&entry.id, entry.template);
+                    let mut note = if fresh { "imported" } else { "already" }.to_string();
+                    if !entry.notes.is_empty() {
+                        note.push_str(&format!(" ({})", entry.notes.join("; ")));
+                    }
+                    log.push(format!("{note:11} {}", entry.id));
                 }
-                let fresh = loaded.add(&entry.id, entry.template);
-                let mut note = if fresh { "imported" } else { "already" }.to_string();
-                if !entry.notes.is_empty() {
-                    note.push_str(&format!(" ({})", entry.notes.join("; ")));
-                }
-                log.push(format!("{note:11} {}", entry.id));
-            }
             }
             catalog::write(&loaded)?;
             log.push(format!("catalog    {}", path.display()));
@@ -1111,8 +1184,6 @@ fn tail(operands: &[String]) -> Vec<String> {
     operands.iter().skip(1).cloned().collect()
 }
 
-/// Only verbs checked on this machine. A participant without one still gets
-/// its file, so a socket that is down cannot lose the palette.
 /// Hand the claim's wallpaper to dux. `wallpaper set` calls
 /// `SessionData.setWallpaper`, which persists the path and makes dux generate
 /// colors from the image. Dux stays on its dynamic theme, so the hub then
@@ -1193,7 +1264,7 @@ fn feed_dux_colors(palette: &Palette) -> Vec<String> {
     let Some(path) = dux_feed_path() else {
         return Vec::new();
     };
-    let body = match value_for(palette, "dux").and_then(|value| pretty(value)) {
+    let body = match value_for(palette, "dux").and_then(pretty) {
         Ok(body) => body,
         Err(e) => return vec![format!("colors     ERROR: {e}")],
     };
@@ -1215,10 +1286,16 @@ fn feed_dux_colors(palette: &Palette) -> Vec<String> {
         }
         std::thread::sleep(std::time::Duration::from_millis(500));
     }
-    if fs::read_to_string(&path).map(|s| s == body).unwrap_or(false) {
+    if fs::read_to_string(&path)
+        .map(|s| s == body)
+        .unwrap_or(false)
+    {
         log
     } else {
-        log.push(format!("colors     ERROR: {} was rewritten by dms", path.display()));
+        log.push(format!(
+            "colors     ERROR: {} was rewritten by dms",
+            path.display()
+        ));
         log
     }
 }
@@ -1285,7 +1362,9 @@ fn sync_noctalia_wallpaper(palette: &Palette) -> (Vec<String>, bool) {
             false,
         ),
         Err(e) => (
-            vec![format!("wallpaper  skipped: noctalia is not reachable: {e}")],
+            vec![format!(
+                "wallpaper  skipped: noctalia is not reachable: {e}"
+            )],
             false,
         ),
     }
@@ -1425,6 +1504,8 @@ fn wait_skwd_theme_pass(dir: &Path, outputs_path: &Path) {
     }
 }
 
+/// Only verbs checked on this machine. A participant without one still gets
+/// its file, so a socket that is down cannot lose the palette.
 fn reload(shell: &str) -> Result<Vec<String>, String> {
     match shell {
         "noctalia" => {

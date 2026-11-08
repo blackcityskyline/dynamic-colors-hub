@@ -56,6 +56,16 @@ fn swatch(dark: &str, light: &str) -> Swatch {
     }
 }
 
+fn source(producer: &str, engine: &str) -> Source {
+    Source {
+        producer: producer.into(),
+        engine: engine.into(),
+        wallpaper: None,
+        output: None,
+        claimed_at: None,
+    }
+}
+
 fn temp_palette_path(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("dch-test-{}-{}", std::process::id(), tag));
     let _ = std::fs::remove_dir_all(&dir);
@@ -270,7 +280,7 @@ fn a_noctalia_flat_palette_rebuilds_base16_from_its_terminal_roles() {
         output: None,
         claimed_at: None,
     };
-    let palette = Palette::from_noctalia_flat(&value, source).unwrap();
+    let palette = Palette::from_noctalia_flat(&value, source, Mode::Dark).unwrap();
 
     assert_eq!(palette.base16.dark.as_ref().unwrap()["base01"], "#ff0000");
     assert_eq!(palette.base16.light.as_ref().unwrap()["base01"], "#aa0000");
@@ -297,8 +307,12 @@ fn a_role_with_an_empty_side_renders_the_active_color_on_both_sides() {
 #[test]
 fn noctalia_custom_hover_falls_back_to_tertiary() {
     let mut palette = fixture();
-    palette.roles.insert("tertiary".into(), swatch("#aa88ff", "#442266"));
-    palette.roles.insert("on_tertiary".into(), swatch("#101010", "#ffffff"));
+    palette
+        .roles
+        .insert("tertiary".into(), swatch("#aa88ff", "#442266"));
+    palette
+        .roles
+        .insert("on_tertiary".into(), swatch("#101010", "#ffffff"));
 
     let out = palette.to_noctalia_custom();
     assert_eq!(out["dark"]["mHover"], "#aa88ff");
@@ -376,7 +390,7 @@ fn write_then_read_roundtrips_and_leaves_no_temp() {
     assert_eq!(read.roles["primary"].light, "#bb001d");
     assert_eq!(read.source.output.as_deref(), Some("LVDS-1"));
     assert!(read.hash_matches());
-    assert!(!path.with_file_name("palette.json.tmp").exists());
+    assert!(!path.with_file_name("palette.json.dch-tmp").exists());
     assert!(path.with_file_name("palette.lock").exists());
 
     let _ = std::fs::remove_dir_all(path.parent().unwrap());
@@ -393,4 +407,128 @@ fn a_newer_schema_version_is_refused_not_guessed() {
     assert!(err.contains("version 2"), "unexpected error: {err}");
 
     let _ = std::fs::remove_dir_all(path.parent().unwrap());
+}
+
+#[test]
+fn a_noctalia_flat_palette_keeps_the_mode_the_hub_is_in() {
+    let value = serde_json::json!({
+        "dark": { "primary": "#b9c3ff" },
+        "light": { "primary": "#505b92" }
+    });
+
+    let palette =
+        Palette::from_noctalia_flat(&value, source("noctalia", "noctalia-m3"), Mode::Light)
+            .unwrap();
+
+    assert_eq!(palette.mode, Mode::Light);
+}
+
+#[test]
+fn a_non_string_color_is_refused_at_the_boundary() {
+    let value = serde_json::json!({
+        "mode": "dark",
+        "colors": {
+            "dark": { "primary": 123 },
+            "light": { "primary": "#ffffff" }
+        }
+    });
+
+    let err = Palette::from_dux(&value, source("dux", "dms-matugen")).unwrap_err();
+
+    assert!(err.contains("dux role primary"), "unexpected error: {err}");
+}
+
+#[test]
+fn a_color_that_is_not_hex_is_refused() {
+    let value = serde_json::json!({
+        "dark": { "primary": "red" },
+        "light": { "primary": "#ffffff" }
+    });
+
+    let err = Palette::from_noctalia_flat(&value, source("noctalia", "noctalia-m3"), Mode::Dark)
+        .unwrap_err();
+
+    assert!(
+        err.contains("not a #rrggbb color"),
+        "unexpected error: {err}"
+    );
+}
+
+#[test]
+fn base16_slots_outside_base00_to_base0f_are_refused() {
+    let noctalia = serde_json::json!({
+        "mode": "dark",
+        "colors": { "primary": { "dark": { "color": "#ffffff" }, "light": { "color": "#000000" } } },
+        "base16": { "base10": "#ff0000" }
+    });
+    let err = Palette::from_noctalia(&noctalia, source("skwd", "skwd-iris")).unwrap_err();
+    assert!(err.contains("base10"), "unexpected error: {err}");
+
+    let matugen = serde_json::json!({
+        "mode": "dark",
+        "colors": { "primary": { "dark": { "color": "#ffffff" }, "light": { "color": "#000000" } } },
+        "base16": { "baseFF": { "dark": { "color": "#ff0000" } } }
+    });
+    let err = Palette::from_matugen(&matugen, source("matugen", "matugen-m3")).unwrap_err();
+    assert!(err.contains("baseFF"), "unexpected error: {err}");
+}
+
+#[test]
+fn a_dank16_slot_past_the_terminal_palette_is_refused() {
+    let value = serde_json::json!({
+        "mode": "dark",
+        "colors": {
+            "dark": { "primary": "#ffffff" },
+            "light": { "primary": "#000000" }
+        },
+        "dank16": { "color16": { "dark": "#ff0000", "light": "#aa0000" } }
+    });
+
+    let err = Palette::from_dux(&value, source("dux", "dms-matugen")).unwrap_err();
+
+    assert!(err.contains("color16"), "unexpected error: {err}");
+}
+
+#[test]
+fn an_empty_base16_side_is_absent_not_a_color() {
+    // dux and skwd write "" for the side a dark-only palette does not have.
+    let value = serde_json::json!({
+        "mode": "dark",
+        "colors": {
+            "dark": { "primary": "#ffffff" },
+            "light": { "primary": "#000000" }
+        },
+        "dank16": { "color0": { "dark": "#0a0f12", "light": "" } }
+    });
+
+    let palette = Palette::from_dux(&value, source("dux", "dms-matugen")).unwrap();
+
+    assert_eq!(palette.base16.dark.as_ref().unwrap()["base00"], "#0a0f12");
+    assert!(!palette
+        .base16
+        .light
+        .as_ref()
+        .unwrap()
+        .contains_key("base00"));
+}
+
+#[test]
+fn the_skwd_colors_file_omits_a_role_instead_of_writing_null() {
+    let mut palette = fixture();
+    palette.roles.remove("outline");
+
+    let colors = palette.to_skwd_colors();
+
+    assert!(
+        colors.get("outline").is_none(),
+        "skwd must not receive a null colour: {colors}"
+    );
+    assert!(
+        !colors.to_string().contains("null"),
+        "no role may be invented as null: {colors}"
+    );
+    assert_eq!(
+        colors["surface"],
+        palette.roles["surface"].active(palette.mode)
+    );
 }

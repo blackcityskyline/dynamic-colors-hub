@@ -238,24 +238,29 @@ impl Palette {
     }
 
     /// skwd-wall's flat 9-colour file (`skwd-colors.json`, `colors.json`).
+    /// A role the palette does not have is left out: a reader that sees `null`
+    /// either paints nothing or invents a colour, and neither is in the palette.
     pub fn to_skwd_colors(&self) -> Value {
-        let pick = |role: &str| {
-            self.roles
-                .get(role)
-                .map(|swatch| Value::String(swatch.active(self.mode).to_string()))
-                .unwrap_or(Value::Null)
-        };
-        serde_json::json!({
-            "background": pick("surface"),
-            "outline": pick("outline"),
-            "primary": pick("primary"),
-            "primaryText": pick("on_primary"),
-            "surface": pick("surface"),
-            "surfaceContainer": pick("surface_container"),
-            "surfaceText": pick("on_surface"),
-            "surfaceVariant": pick("surface_variant"),
-            "tertiary": pick("tertiary"),
-        })
+        let mut out = Map::new();
+        for (key, role) in [
+            ("background", "surface"),
+            ("outline", "outline"),
+            ("primary", "primary"),
+            ("primaryText", "on_primary"),
+            ("surface", "surface"),
+            ("surfaceContainer", "surface_container"),
+            ("surfaceText", "on_surface"),
+            ("surfaceVariant", "surface_variant"),
+            ("tertiary", "tertiary"),
+        ] {
+            if let Some(swatch) = self.roles.get(role) {
+                out.insert(
+                    key.into(),
+                    Value::String(swatch.active(self.mode).to_string()),
+                );
+            }
+        }
+        Value::Object(out)
     }
 
     /// dux custom theme file: mode-keyed maps keyed by the role names Common/
@@ -450,9 +455,7 @@ impl Palette {
         if let Some(flat) = value.get("base16").and_then(Value::as_object) {
             let mut side: BTreeMap<String, String> = BTreeMap::new();
             for (slot, hex) in flat {
-                let Some(hex) = hex.as_str() else {
-                    return Err(format!("base16 slot {slot} is not a hex string"));
-                };
+                let hex = read_hex(hex, &format!("base16 slot {slot}"))?;
                 if slot_index(slot) == usize::MAX {
                     return Err(format!("unexpected base16 slot name {slot}"));
                 }
@@ -469,7 +472,7 @@ impl Palette {
 
     /// noctalia's own `theme` output: `{dark: {role: hex}, light: {role: hex}}`.
     /// No `mode` and no `base16`; the active mode is the canonical palette's.
-    pub fn from_noctalia_flat(value: &Value, source: Source) -> Result<Self, String> {
+    pub fn from_noctalia_flat(value: &Value, source: Source, mode: Mode) -> Result<Self, String> {
         let read = |which: Mode| {
             value
                 .get(which.as_str())
@@ -481,12 +484,12 @@ impl Palette {
         let mut roles = BTreeMap::new();
         for role in dark.keys().chain(light.keys()) {
             match (dark.get(role), light.get(role)) {
-                (Some(d), Some(l)) if d.is_string() && l.is_string() => {
+                (Some(d), Some(l)) => {
                     roles.insert(
                         role.clone(),
                         Swatch {
-                            dark: d.as_str().unwrap_or_default().to_string(),
-                            light: l.as_str().unwrap_or_default().to_string(),
+                            dark: read_hex(d, &format!("noctalia role {role} dark"))?.into(),
+                            light: read_hex(l, &format!("noctalia role {role} light"))?.into(),
                         },
                     );
                 }
@@ -495,7 +498,7 @@ impl Palette {
         }
 
         let base16 = base16_from_terminal(&roles);
-        Self::assemble(Mode::Dark, source, roles, base16)
+        Self::assemble(mode, source, roles, base16)
     }
 
     /// matugen's own `--json hex --dry-run` output: `colors` in the noctalia
@@ -508,14 +511,13 @@ impl Palette {
         let mut base16 = Base16::default();
         if let Some(slots) = value.get("base16").and_then(Value::as_object) {
             for (slot, entry) in slots {
-                let hex = |which: &str| {
-                    entry
-                        .get(which)
-                        .and_then(|side| side.get("color"))
-                        .and_then(Value::as_str)
-                        .filter(|hex| !hex.is_empty())
+                let hex = |which: &str| -> Result<Option<&str>, String> {
+                    read_hex_optional(
+                        entry.get(which).and_then(|side| side.get("color")),
+                        &format!("matugen base16 slot {slot} {which}"),
+                    )
                 };
-                let (dark, light) = (hex("dark"), hex("light"));
+                let (dark, light) = (hex("dark")?, hex("light")?);
                 if dark.is_none() && light.is_none() {
                     return Err(format!("matugen base16 slot {slot} has no color"));
                 }
@@ -560,13 +562,15 @@ impl Palette {
         let mut roles = BTreeMap::new();
         for role in dark.keys().chain(light.keys()) {
             match (dark.get(role), light.get(role)) {
-                (Some(d), Some(l)) => roles.insert(
-                    role.clone(),
-                    Swatch {
-                        dark: d.as_str().unwrap_or_default().to_string(),
-                        light: l.as_str().unwrap_or_default().to_string(),
-                    },
-                ),
+                (Some(d), Some(l)) => {
+                    roles.insert(
+                        role.clone(),
+                        Swatch {
+                            dark: read_hex(d, &format!("dux role {role} dark"))?.into(),
+                            light: read_hex(l, &format!("dux role {role} light"))?.into(),
+                        },
+                    );
+                }
                 _ => return Err(format!("dux role {role} is present in only one mode")),
             };
         }
@@ -582,9 +586,14 @@ impl Palette {
                 else {
                     return Err(format!("unexpected dank16 slot name {name}"));
                 };
+                if index >= 16 {
+                    return Err(format!("unexpected dank16 slot name {name}"));
+                }
                 let slot = format!("base{index:02X}");
                 for (which, side) in [("dark", &mut dark_side), ("light", &mut light_side)] {
-                    if let Some(hex) = entry.get(which).and_then(Value::as_str) {
+                    if let Some(hex) =
+                        read_hex_optional(entry.get(which), &format!("dank16 {name} {which}"))?
+                    {
                         side.insert(slot.clone(), hex.to_string());
                     }
                 }
@@ -729,11 +738,46 @@ fn mode_of(value: &Value) -> Result<Mode, String> {
         .ok_or("palette has no usable mode field".into())
 }
 
-/// `base0A` -> 10. usize::MAX marks a slot name outside the terminal palette.
+/// `base0A` -> 10. usize::MAX marks a slot name outside `base00..base0F`.
 fn slot_index(slot: &str) -> usize {
     slot.strip_prefix("base")
         .and_then(|hex| usize::from_str_radix(hex, 16).ok())
+        .filter(|index| *index < 16)
         .unwrap_or(usize::MAX)
+}
+
+/// Colors are hex strings at the boundary. A number or `"red"` is refused
+/// instead of being stored or invented into a default.
+fn read_hex<'a>(value: &'a Value, context: &str) -> Result<&'a str, String> {
+    read_hex_optional(Some(value), context)?
+        .ok_or_else(|| format!("{context} is empty; it needs a #rrggbb color"))
+}
+
+/// A base16 side is optional, and both dux and skwd write `""` when a palette
+/// only has one side. Empty means absent; anything else must be a real color.
+fn read_hex_optional<'a>(
+    value: Option<&'a Value>,
+    context: &str,
+) -> Result<Option<&'a str>, String> {
+    let Some(value) = value else {
+        return Ok(None);
+    };
+    let text = value
+        .as_str()
+        .ok_or_else(|| format!("{context} is not a string"))?;
+    if text.is_empty() {
+        return Ok(None);
+    }
+    if !is_hex(text) {
+        return Err(format!("{context} is not a #rrggbb color: {text}"));
+    }
+    Ok(Some(text))
+}
+
+fn is_hex(text: &str) -> bool {
+    text.len() == 7
+        && text.starts_with('#')
+        && text[1..].bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
 /// `colors.<role>.{dark,light}.color` - shared by noctalia and matugen.
@@ -744,24 +788,20 @@ fn roles_from_colors(value: &Value, label: &str) -> Result<BTreeMap<String, Swat
         .ok_or_else(|| format!("{label} palette has no colors object"))?;
     let mut roles = BTreeMap::new();
     for (role, entry) in colors {
-        let hex = |which: &str| {
-            entry
+        let hex = |which: &str| -> Result<&str, String> {
+            let value = entry
                 .get(which)
                 .and_then(|side| side.get("color"))
-                .and_then(Value::as_str)
+                .ok_or_else(|| format!("{label} role {role} lacks a {which} color"))?;
+            read_hex(value, &format!("{label} role {role} {which}"))
         };
-        match (hex("dark"), hex("light")) {
-            (Some(dark), Some(light)) => {
-                roles.insert(
-                    role.clone(),
-                    Swatch {
-                        dark: dark.into(),
-                        light: light.into(),
-                    },
-                );
-            }
-            _ => return Err(format!("{label} role {role} lacks a dark or light color")),
-        }
+        roles.insert(
+            role.clone(),
+            Swatch {
+                dark: hex("dark")?.into(),
+                light: hex("light")?.into(),
+            },
+        );
     }
     Ok(roles)
 }

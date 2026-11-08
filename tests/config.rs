@@ -66,6 +66,8 @@ fn a_participant_without_an_entry_gets_the_hub_defaults() {
 fn home_relative_paths_expand_and_absolute_ones_do_not() {
     let home = std::env::var_os("HOME").map(PathBuf::from).unwrap();
     assert_eq!(config::expand("~/.config/dch"), home.join(".config/dch"));
+    assert_eq!(config::expand("~"), home);
+    assert_eq!(config::expand("$HOME/x"), home.join("x"));
     assert_eq!(
         config::expand("/live/skwd.json"),
         PathBuf::from("/live/skwd.json")

@@ -1,4 +1,5 @@
 use std::fs::{self, File, OpenOptions};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use crate::palette::{Palette, SUPPORTED_VERSION};
@@ -65,7 +66,14 @@ pub fn write_file(path: &Path, body: &str) -> Result<(), String> {
         .to_string_lossy()
         .into_owned();
     let tmp = dir.join(format!("{name}.dch-tmp"));
-    fs::write(&tmp, body).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    // The artifact outlives the process: sync before the rename, or a power
+    // loss can leave the new name pointing at nothing.
+    let mut file = File::create(&tmp).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    file.write_all(body.as_bytes())
+        .map_err(|e| format!("{}: {e}", tmp.display()))?;
+    file.sync_all()
+        .map_err(|e| format!("{}: {e}", tmp.display()))?;
+    drop(file);
     fs::rename(&tmp, path).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(())
 }
@@ -79,6 +87,7 @@ impl Lock {
             .read(true)
             .write(true)
             .create(true)
+            .truncate(false)
             .open(path)
             .map_err(|e| format!("{}: {e}", path.display()))?;
         file.lock()

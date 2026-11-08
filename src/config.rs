@@ -49,12 +49,21 @@ pub fn path() -> PathBuf {
 }
 
 /// No file is not an error: every verb still works with explicit flags.
+/// One process answers one hook, so the file is read once and reused; nothing
+/// in a command writes it.
 pub fn load() -> Result<Config, String> {
-    let path = path();
-    if !path.is_file() {
-        return Ok(Config::default());
+    static CACHE: std::sync::OnceLock<Config> = std::sync::OnceLock::new();
+    if let Some(config) = CACHE.get() {
+        return Ok(config.clone());
     }
-    read(&path)
+    let path = path();
+    let config = if path.is_file() {
+        read(&path)?
+    } else {
+        Config::default()
+    };
+    let _ = CACHE.set(config.clone());
+    Ok(config)
 }
 
 pub fn read(path: &std::path::Path) -> Result<Config, String> {
@@ -98,10 +107,14 @@ impl Config {
 /// `~` is what people write in a config; the rest of the hub only ever sees
 /// absolute paths.
 pub fn expand(raw: &str) -> PathBuf {
-    if let Some(rest) = raw.strip_prefix("~/") {
-        if let Some(home) = std::env::var_os("HOME") {
+    if let Some(home) = std::env::var_os("HOME") {
+        if raw == "~" {
+            return PathBuf::from(home);
+        }
+        if let Some(rest) = raw.strip_prefix("~/") {
             return PathBuf::from(home).join(rest);
         }
+        return PathBuf::from(raw.replace("$HOME", &home.to_string_lossy()));
     }
     PathBuf::from(raw)
 }

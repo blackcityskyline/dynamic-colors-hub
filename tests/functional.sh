@@ -1,6 +1,7 @@
 #!/bin/sh
 # Functional check of every dch verb against the live palette files, in a sandbox.
-# Run from the repo root: sh tests/functional.sh
+# Needs python3 (JSON assertions) and a writable /tmp. Run from the repo root:
+# sh tests/functional.sh
 set -e
 
 BIN=$(cd "$(dirname "${DCH:-./target/release/dch}")" && pwd)/$(basename "${DCH:-./target/release/dch}")
@@ -29,6 +30,24 @@ grep -q '"seq": 2' "$P" || die "a second claim outranks the first"
 second_at=$(grep -o '"claimed_at": [0-9]*' "$P" | grep -o '[0-9]*')
 [ "$second_at" -ge "$first_at" ] || die "a claim re-stamps the clock, never rewinds it"
 ok "publish claims, increments seq, keeps the hash"
+
+# publish: a broken store is refused, never replaced with seq 1
+printf '{not json' >"$S/bad.json"
+if "$BIN" publish capsule "$CAP" --producer skwd --engine skwd-iris --path "$S/bad.json" 2>"$S/bad.err"; then
+	die "a malformed stored palette must not be overwritten"
+fi
+[ "$(cat "$S/bad.json")" = '{not json' ] || die "and the file must be left alone"
+grep -q 'malformed palette' "$S/bad.err" || die "and named as malformed"
+ok "a broken artifact fails loudly instead of restarting the chain"
+
+# publish: a mode-less producer keeps the mode the hub is in
+"$BIN" publish capsule "$CAP" --producer skwd --engine skwd-iris --path "$S/light.json" --mode light >/dev/null
+cat >"$S/flat.json" <<'EOF'
+{ "dark": { "primary": "#aabbcc" }, "light": { "primary": "#112233" } }
+EOF
+"$BIN" publish noctalia-flat "$S/flat.json" --producer noctalia --engine noctalia-m3 --path "$S/light.json" >/dev/null
+grep -q '"mode": "light"' "$S/light.json" || die "a flat noctalia palette keeps the hub's mode"
+ok "a mode-less palette does not flip the hub back to dark"
 
 # status: who is the authority
 out=$("$BIN" status --path "$P")
@@ -90,7 +109,8 @@ ok "a mode flip re-renders and leaves the hash alone"
 if "$BIN" apply capsule --path "$P" --dir "$S/x" --templates 2>"$S/g.err"; then
 	die "--templates is not a verb of apply anymore"
 fi
-grep -q -- '--templates' "$S/g.err" || die "and the old flag is refused by name"
+grep -q 'unknown option: --templates' "$S/g.err" ||
+	die "and the old flag is refused by name, not for lacking a value"
 if "$BIN" apply dux --path "$P" --dir "$S/dux" --reload 2>"$S/r.err"; then
 	die "dux has no verified reload verb"
 fi
@@ -133,6 +153,28 @@ XDG_CONFIG_HOME="$S/cfg" XDG_STATE_HOME="$S/state" "$BIN" paint | grep -q 'alrea
 [ "$(cat "$S/zathura.out")" = "$before" ] || die "and a no-op paints nothing"
 ok "the hub stores, switches and applies templates itself; no shell is involved"
 
+# template import: a _dynamic path is run once through the shell and stored
+mkdir -p "$S/dyn"
+printf 'body' >"$S/dyn/body.tpl"
+cat >"$S/dyn/dyn.toml" <<EOF
+[templates.dyn]
+input_path_dynamic = "echo $S/dyn/body.tpl"
+output_path_dynamic = "printf '%s\n%s\n' $S/dyn/one $S/dyn/two"
+EOF
+XDG_CONFIG_HOME="$S/cfg" "$BIN" template import "$S/dyn/dyn.toml" >/dev/null
+XDG_CONFIG_HOME="$S/cfg" "$BIN" template | grep -q "in   $S/dyn/body.tpl" ||
+	die "a dynamic input is stored as the literal path it printed"
+XDG_CONFIG_HOME="$S/cfg" "$BIN" template | grep -q "out  $S/dyn/one, $S/dyn/two" ||
+	die "one printed line is one destination"
+cat >"$S/dyn/empty.toml" <<'EOF'
+[templates.empty]
+input_path_dynamic = "true"
+output_path = "out"
+EOF
+XDG_CONFIG_HOME="$S/cfg" "$BIN" template import "$S/dyn/empty.toml" |
+	grep -q 'printed no path' || die "a dynamic path that prints nothing says why"
+ok "dynamic paths are resolved once, at import, and kept as literals"
+
 # the hook line: one command, no operands
 cat >"$S/cfg/dch/config.json" <<EOF
 { "participants": { "capsule": { "dir": "$S/hook" } } }
@@ -141,6 +183,25 @@ XDG_CONFIG_HOME="$S/cfg" XDG_STATE_HOME="$S/state" "$BIN" apply --force >/dev/nu
 [ -f "$S/hook/dch.json" ] || die "bare apply hands the palette to every participant in config.json"
 [ -s "$S/zathura.out" ] || die "bare apply paints the enabled templates too"
 ok "dch apply alone is the whole hook line"
+
+# apply: an empty catalog is a state, not a failed hook line
+mkdir -p "$S/emptycfg/dch" "$S/emptystate/dch"
+cp "$P" "$S/emptystate/dch/palette.json"
+cat >"$S/emptycfg/dch/config.json" <<EOF
+{ "participants": { "capsule": { "dir": "$S/emptyhook" } } }
+EOF
+XDG_CONFIG_HOME="$S/emptycfg" XDG_STATE_HOME="$S/emptystate" "$BIN" apply --force >/dev/null ||
+	die "bare apply must survive a catalog with nothing to paint"
+[ -f "$S/emptyhook/dch.json" ] || die "and still hand the palette to the participant"
+if XDG_CONFIG_HOME="$S/emptycfg" XDG_STATE_HOME="$S/emptystate" "$BIN" paint 2>"$S/empty.err"; then
+	die "paint with no templates is still an error"
+fi
+grep -q 'is empty' "$S/empty.err" || die "and says the catalog is empty"
+XDG_CONFIG_HOME="$S/cfg" "$BIN" template off zathura >/dev/null
+XDG_CONFIG_HOME="$S/cfg" XDG_STATE_HOME="$S/state" "$BIN" apply --force >/dev/null ||
+	die "bare apply survives every template being switched off"
+XDG_CONFIG_HOME="$S/cfg" "$BIN" template on zathura >/dev/null
+ok "bare apply tolerates an empty catalog; paint refuses it"
 
 # config: short forms, and refusal to attribute
 if [ -r "$HOME/.config/dch/config.json" ]; then

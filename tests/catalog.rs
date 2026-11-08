@@ -12,9 +12,7 @@ fn temp_dir(tag: &str) -> PathBuf {
 fn template(input: &str, outputs: &[&str], enabled: bool) -> Template {
     Template {
         input_path: input.to_string(),
-        output_path: PathList::from_vec(
-            outputs.iter().map(|o| o.to_string()).collect::<Vec<_>>(),
-        ),
+        output_path: PathList::from_vec(outputs.iter().map(|o| o.to_string()).collect::<Vec<_>>()),
         post_hook: None,
         enabled,
     }
@@ -25,7 +23,10 @@ fn template(input: &str, outputs: &[&str], enabled: bool) -> Template {
 #[test]
 fn matugen_config_names_paths_as_absolute_and_disabled_as_absent() {
     let mut catalog = Catalog::default();
-    catalog.add("fish", template("~/tpl/fish.fish", &["~/fish/colors.fish"], true));
+    catalog.add(
+        "fish",
+        template("~/tpl/fish.fish", &["~/fish/colors.fish"], true),
+    );
     catalog.add("off-one", template("~/tpl/x", &["~/x"], false));
 
     let ids: Vec<&String> = catalog.enabled().iter().map(|(id, _)| *id).collect();
@@ -147,7 +148,10 @@ undo_hook = "bash '{{ config_dir }}/undo.sh'"
     assert_eq!(imported.len(), 1);
     let entry = &imported[0];
     assert_eq!(entry.id, "x");
-    assert_eq!(entry.template.input_path, dir.join("x.tpl").display().to_string());
+    assert_eq!(
+        entry.template.input_path,
+        dir.join("x.tpl").display().to_string()
+    );
     assert_eq!(entry.template.output_path.paths().len(), 2);
     assert!(
         entry.template.output_path.paths()[0].starts_with('/'),
@@ -175,7 +179,7 @@ fn a_settings_fragment_imports_the_user_templates_from_it() {
     let manifest = dir.join("user-templates.toml");
     std::fs::write(
         &manifest,
-        &format!(
+        format!(
             "[theme.templates.user.y]\ninput_path = \"{}\"\noutput_path = \"{}/out\"\n",
             dir.join("y.tpl").display(),
             dir.display()
@@ -191,90 +195,16 @@ fn a_settings_fragment_imports_the_user_templates_from_it() {
 }
 
 #[test]
-fn a_dynamic_path_is_resolved_once_and_stored_as_a_literal() {
-    let dir = temp_dir("dynamic");
-    let manifest = dir.join("dyn.toml");
-    std::fs::write(dir.join("body.tpl"), "body").unwrap();
-    std::fs::write(
-        &manifest,
-        &format!(
-            "[templates.d]\ninput_path_dynamic = \"echo {}\"\noutput_path_dynamic = \"echo {}/out\"\n",
-            dir.join("body.tpl").display(),
-            dir.display()
-        ),
-    )
-    .unwrap();
-
-    let imported = catalog::import(&manifest).unwrap();
-    assert_eq!(imported[0].template.input_path, dir.join("body.tpl").display().to_string());
-    assert_eq!(
-        imported[0].template.output_path.paths()[0],
-        dir.join("out").display().to_string()
-    );
-
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
-#[test]
-fn a_dynamic_output_that_prints_several_lines_is_several_destinations() {
-    let dir = temp_dir("dynamic-many");
-    let manifest = dir.join("dyn.toml");
-    std::fs::write(dir.join("body.tpl"), "body").unwrap();
-    std::fs::write(
-        &manifest,
-        &format!(
-            "[templates.d]\ninput_path = \"{}\"\noutput_path_dynamic = \"printf '%s\\n%s\\n' {}/one {}/two\"\n",
-            dir.join("body.tpl").display(),
-            dir.display(),
-            dir.display()
-        ),
-    )
-    .unwrap();
-
-    let imported = catalog::import(&manifest).unwrap();
-    assert_eq!(
-        imported[0].template.output_path.paths(),
-        &[
-            dir.join("one").display().to_string(),
-            dir.join("two").display().to_string(),
-        ],
-        "one path per line, not one path with newlines in it"
-    );
-
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
-#[test]
-fn an_entry_whose_dynamic_path_prints_nothing_is_skipped_not_stored() {
-    let dir = temp_dir("dynamic-empty");
-    let manifest = dir.join("dyn.toml");
-    std::fs::write(&manifest, "[templates.d]\ninput_path_dynamic = \"true\"\noutput_path = \"out\"\n").unwrap();
-
-    let imported = catalog::import(&manifest).unwrap();
-    assert!(
-        imported[0].template.input_path.is_empty(),
-        "no path, so nothing usable was imported"
-    );
-    assert!(
-        imported[0]
-            .notes
-            .iter()
-            .any(|note| note.contains("printed no path")),
-        "the reason is stated: {:?}",
-        imported[0].notes
-    );
-
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
-#[test]
 fn a_catalog_that_declares_nothing_says_so() {
     let dir = temp_dir("empty-manifest");
     let manifest = dir.join("nothing.toml");
     std::fs::write(&manifest, "[other]\nkey = 1\n").unwrap();
 
     let err = catalog::import(&manifest).unwrap_err();
-    assert!(err.contains("declares nothing to import"), "unexpected: {err}");
+    assert!(
+        err.contains("declares nothing to import"),
+        "unexpected: {err}"
+    );
 
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -286,9 +216,31 @@ fn tilde_and_xdg_variables_expand_and_nothing_else_is_claimed() {
         catalog::expand("~/.config/fish/colors.fish"),
         Path::new(&home).join(".config/fish/colors.fish")
     );
+    let xdg = std::env::var("XDG_CONFIG_HOME").unwrap_or_else(|_| format!("{home}/.config"));
     assert_eq!(
-        catalog::expand("$XDG_CONFIG_HOME/dch/templates.toml").file_name().unwrap(),
-        "templates.toml"
+        catalog::expand("$XDG_CONFIG_HOME/dch/templates.toml"),
+        Path::new(&xdg).join("dch/templates.toml")
     );
     assert_eq!(catalog::expand("/etc/passwd"), PathBuf::from("/etc/passwd"));
+}
+
+#[test]
+fn a_path_or_id_with_quotes_is_written_as_valid_toml() {
+    let mut catalog = Catalog::default();
+    let input = "/tmp/dch it's \"quoted\"\\dir/tpl\u{1}";
+    let output = "/tmp/out \"x\"";
+    catalog.add("weird\"id", template(input, &[output], true));
+
+    let ids: Vec<&String> = catalog.enabled().iter().map(|(id, _)| *id).collect();
+    let body = catalog.matugen_config(&ids, "dark");
+
+    let parsed: toml::Value = toml::from_str(&body).unwrap_or_else(|e| {
+        panic!("matugen would refuse this config: {e}\n{body}");
+    });
+    let entry = parsed["templates"]
+        .as_table()
+        .and_then(|table| table.values().next())
+        .expect("one template entry");
+    assert_eq!(entry["input_path"].as_str().unwrap(), input);
+    assert_eq!(entry["output_path"].as_str().unwrap(), output);
 }

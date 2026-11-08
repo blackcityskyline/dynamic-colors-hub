@@ -80,7 +80,8 @@ pub fn load() -> Result<Catalog, String> {
 
 pub fn read(path: &Path) -> Result<Catalog, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    toml::from_str::<Catalog>(&text).map_err(|e| format!("{}: malformed catalog: {e}", path.display()))
+    toml::from_str::<Catalog>(&text)
+        .map_err(|e| format!("{}: malformed catalog: {e}", path.display()))
 }
 
 pub fn write(catalog: &Catalog) -> Result<PathBuf, String> {
@@ -221,12 +222,14 @@ fn quote(id: &str) -> String {
     {
         id.to_string()
     } else {
-        format!("\"{id}\"")
+        toml_string(id)
     }
 }
 
+/// A TOML basic string. Rust's `Debug` is not one: it writes `\u{...}`, which
+/// TOML does not accept. Paths and hooks are user data, so quote properly.
 fn toml_string(value: &str) -> String {
-    format!("{:?}", value)
+    toml::Value::String(value.to_string()).to_string()
 }
 
 /// What one noctalia-shaped manifest contributes: ids, absolute paths, hooks.
@@ -241,7 +244,8 @@ pub struct Imported {
 /// a translation of paths and placeholders, not a rewrite. Fields that only
 /// noctalia's own runner understands are reported, never silently dropped.
 pub fn import(manifest: &Path) -> Result<Vec<Imported>, String> {
-    let text = std::fs::read_to_string(manifest).map_err(|e| format!("{}: {e}", manifest.display()))?;
+    let text =
+        std::fs::read_to_string(manifest).map_err(|e| format!("{}: {e}", manifest.display()))?;
     let value: toml::Value = toml::from_str(&text)
         .map_err(|e| format!("{}: malformed catalog: {e}", manifest.display()))?;
     let dir = config_dir_for(manifest);
@@ -315,11 +319,16 @@ pub fn import(manifest: &Path) -> Result<Vec<Imported>, String> {
         template.output_path = PathList::from_vec(
             outputs
                 .iter()
-                .map(|output| expand(&substitute(output, &dir, None)).display().to_string())
+                .map(|output| {
+                    expand(&substitute(output, &dir, None))
+                        .display()
+                        .to_string()
+                })
                 .collect(),
         );
 
-        template.post_hook = hook_field(entry, "post_hook").map(|hook| substitute(&hook, &dir, None));
+        template.post_hook =
+            hook_field(entry, "post_hook").map(|hook| substitute(&hook, &dir, None));
         for field in ["undo_hook", "post_action", "hook_async", "input_path_modes"] {
             if entry.get(field).is_some() {
                 notes.push(format!("{field} is noctalia-only and is not carried"));
@@ -349,7 +358,10 @@ pub fn import(manifest: &Path) -> Result<Vec<Imported>, String> {
     Ok(imported)
 }
 
-fn lookup<'a>(value: &'a toml::Value, dotted: &str) -> Option<&'a toml::map::Map<String, toml::Value>> {
+fn lookup<'a>(
+    value: &'a toml::Value,
+    dotted: &str,
+) -> Option<&'a toml::map::Map<String, toml::Value>> {
     let mut found = value;
     for part in dotted.split('.') {
         found = found.get(part)?;
