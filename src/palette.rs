@@ -356,6 +356,11 @@ impl Palette {
                 out.insert(role.to_string(), swatch.clone());
             }
         }
+        // A producer's base16 is a theme, not an ANSI ramp: skwd puts a dark
+        // surface in base07, and base16-shell then hands it to bright white, so
+        // every `ESC[97m` renders as dark grey on the terminal's own
+        // background. Readability wins over fidelity for those slots only.
+        repair_readable_ramp(&mut out, &self.roles);
         out
     }
 
@@ -660,6 +665,90 @@ fn base16_from_terminal(roles: &BTreeMap<String, Swatch>) -> Base16 {
 const TERMINAL_RAMP: &[&str] = &[
     "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
 ];
+
+/// A slot below this is unreadable text on the palette's own background.
+const MIN_TERMINAL_CONTRAST: f64 = 3.0;
+
+fn hex_luminance(hex: &str) -> Option<f64> {
+    let hex = hex.trim_start_matches('#');
+    if hex.len() != 6 || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    let channel = |index: usize| -> Option<f64> {
+        let value = u8::from_str_radix(&hex[index..index + 2], 16).ok()? as f64 / 255.0;
+        Some(if value <= 0.03928 {
+            value / 12.92
+        } else {
+            ((value + 0.055) / 1.055).powf(2.4)
+        })
+    };
+    Some(0.2126 * channel(0)? + 0.7152 * channel(2)? + 0.0722 * channel(4)?)
+}
+
+fn contrast_ratio(a: &str, b: &str) -> Option<f64> {
+    let (a, b) = (hex_luminance(a)?, hex_luminance(b)?);
+    let (high, low) = if a > b { (a, b) } else { (b, a) };
+    Some((high + 0.05) / (low + 0.05))
+}
+
+/// ANSI slots are derived, not published, so an unreadable one is a rendering
+/// bug and not the producer's intent. A bright slot falls back to the normal
+/// colour of the same name (`base01` is a background shade, not a green), and
+/// anything still unreadable falls back to the foreground. ANSI 0 stays dark on
+/// purpose: it is the "black" the palette asked for.
+fn repair_readable_ramp(ramp: &mut BTreeMap<String, Swatch>, roles: &BTreeMap<String, Swatch>) {
+    let Some(background) = roles.get("background").or_else(|| roles.get("surface")) else {
+        return;
+    };
+    let foreground = roles
+        .get("on_background")
+        .or_else(|| roles.get("on_surface"));
+
+    for mode in [Mode::Dark, Mode::Light] {
+        let bg = background.active(mode).to_string();
+        let fg = foreground
+            .map(|swatch| swatch.active(mode).to_string())
+            .unwrap_or_default();
+
+        for ansi in 1..16usize {
+            let prefix = if ansi < 8 {
+                "terminal_normal"
+            } else {
+                "terminal_bright"
+            };
+            let name = TERMINAL_RAMP[ansi % 8];
+            let key = format!("{prefix}_{name}");
+            let Some(current) = ramp.get(&key).map(|s| s.active(mode).to_string()) else {
+                continue;
+            };
+            let Some(ratio) = contrast_ratio(&current, &bg) else {
+                continue;
+            };
+            if ratio >= MIN_TERMINAL_CONTRAST {
+                continue;
+            }
+
+            let normal_key = format!("terminal_normal_{name}");
+            let normal = ramp
+                .get(&normal_key)
+                .map(|s| s.active(mode).to_string())
+                .filter(|hex| contrast_ratio(hex, &bg).is_some_and(|r| r >= MIN_TERMINAL_CONTRAST));
+            let fallback = if ansi < 8 {
+                fg.clone()
+            } else {
+                normal.unwrap_or(fg.clone())
+            };
+            if contrast_ratio(&fallback, &bg).is_some_and(|r| r > ratio) {
+                if let Some(swatch) = ramp.get_mut(&key) {
+                    match mode {
+                        Mode::Dark => swatch.dark = fallback,
+                        Mode::Light => swatch.light = fallback,
+                    }
+                }
+            }
+        }
+    }
+}
 
 /// ANSI 0..15 -> base16 slot, in base16-shell's mapping. base16 orders slots by
 /// intent (base08 is the red), not by ANSI number: reading `base00..base0F` as

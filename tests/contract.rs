@@ -532,3 +532,57 @@ fn the_skwd_colors_file_omits_a_role_instead_of_writing_null() {
         palette.roles["surface"].active(palette.mode)
     );
 }
+
+#[test]
+fn an_unreadable_bright_white_falls_back_to_the_foreground() {
+    let mut palette = fixture();
+    for (role, hex) in [
+        ("background", "#101417"),
+        ("on_background", "#dfe3e8"),
+        ("on_surface", "#dfe3e8"),
+    ] {
+        palette.roles.insert(role.into(), swatch(hex, hex));
+    }
+    let side = palette.base16.dark.as_mut().unwrap();
+    side.insert("base05".into(), "#dfe3e8".into());
+    side.insert("base07".into(), "#353a3e".into());
+
+    let colors = &palette.to_renderer()["colors"];
+    assert_eq!(
+        colors["terminal_bright_white"]["dark"]["color"], "#dfe3e8",
+        "skwd's dark surface in base07 must not become the terminal's white"
+    );
+    assert_eq!(colors["terminal_normal_white"]["dark"]["color"], "#dfe3e8");
+}
+
+#[test]
+fn an_unreadable_bright_accent_falls_back_to_its_normal_colour() {
+    let mut palette = fixture();
+    for (role, hex) in [("background", "#101417"), ("on_background", "#dfe3e8")] {
+        palette.roles.insert(role.into(), swatch(hex, hex));
+    }
+    let side = palette.base16.dark.as_mut().unwrap();
+    side.insert("base01".into(), "#181c20".into());
+    side.insert("base0B".into(), "#91ca91".into());
+
+    let colors = &palette.to_renderer()["colors"];
+    assert_eq!(colors["terminal_normal_green"]["dark"]["color"], "#91ca91");
+    assert_eq!(colors["terminal_bright_green"]["dark"]["color"], "#91ca91");
+}
+
+#[test]
+fn a_readable_bright_colour_is_left_alone() {
+    let mut palette = fixture();
+    for (role, hex) in [("background", "#101417"), ("on_background", "#dfe3e8")] {
+        palette.roles.insert(role.into(), swatch(hex, hex));
+    }
+    palette
+        .base16
+        .dark
+        .as_mut()
+        .unwrap()
+        .insert("base0F".into(), "#ca9e91".into());
+
+    let colors = &palette.to_renderer()["colors"];
+    assert_eq!(colors["terminal_bright_cyan"]["dark"]["color"], "#ca9e91");
+}

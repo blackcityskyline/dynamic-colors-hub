@@ -261,6 +261,13 @@ block uses the `terminal_*` roles the palette published and fills the rest from
 yellow, `base00` the black). Matching `base00..base0F` to ANSI 0..15 by index is
 wrong - `base01` is a surface, not the shell's red.
 
+The ramp is derived, so an unreadable slot is a rendering bug and not the
+producer's intent: a slot under 3:1 against `background` falls back to the
+normal colour of the same name (`base01` is a background shade, not a green),
+and then to `on_background`. ANSI 0 keeps its colour on purpose. skwd writes a
+dark surface into `base07`, which base16-shell hands to bright white, and every
+`ESC[97m` then paints dark grey on the terminal's own background.
+
 ```json
 {
   "dark":  { "mPrimary": "#ffb3ae", "mSurface": "#200e0d" },
