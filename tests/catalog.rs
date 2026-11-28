@@ -30,7 +30,7 @@ fn matugen_config_names_paths_as_absolute_and_disabled_as_absent() {
     catalog.add("off-one", template("~/tpl/x", &["~/x"], false));
 
     let ids: Vec<&String> = catalog.enabled().iter().map(|(id, _)| *id).collect();
-    let body = catalog.matugen_config(&ids, "dark");
+    let body = catalog.matugen_config(&ids);
 
     assert!(body.starts_with("[config]\n"), "matugen requires the table");
     assert!(body.contains("[templates.fish]\n"));
@@ -53,7 +53,7 @@ fn one_template_writing_two_files_keeps_both_outputs() {
     catalog.add("qt", qt);
 
     let ids: Vec<&String> = catalog.enabled().iter().map(|(id, _)| *id).collect();
-    let body = catalog.matugen_config(&ids, "dark");
+    let body = catalog.matugen_config(&ids);
     assert!(
         !body.contains("output_path = ["),
         "matugen 4 writes only the last path of an array: {body}"
@@ -64,10 +64,14 @@ fn one_template_writing_two_files_keeps_both_outputs() {
         2,
         "every destination needs its own template entry: {body}"
     );
+    assert!(
+        !body.contains("post_hook"),
+        "matugen renders; the hub runs the hooks: {body}"
+    );
     assert_eq!(
-        body.matches("post_hook =").count(),
+        catalog.hooks(&ids, "dark").len(),
         1,
-        "the hook runs once, not once per destination: {body}"
+        "the hook runs once, not once per destination"
     );
 }
 
@@ -79,10 +83,10 @@ fn the_hub_substitutes_the_mode_into_hooks_because_matugen_does_not() {
     catalog.add("fish", fish);
 
     let ids: Vec<&String> = catalog.enabled().iter().map(|(id, _)| *id).collect();
-    let body = catalog.matugen_config(&ids, "light");
+    let hooks = catalog.hooks(&ids, "light");
     assert!(
-        body.contains("apply.sh light"),
-        "the mode is resolved before the hook is handed over: {body}"
+        hooks.iter().any(|(_, hook)| hook == "bash apply.sh light"),
+        "the mode is resolved before the hook is run: {hooks:?}"
     );
 }
 
@@ -232,7 +236,7 @@ fn a_path_or_id_with_quotes_is_written_as_valid_toml() {
     catalog.add("weird\"id", template(input, &[output], true));
 
     let ids: Vec<&String> = catalog.enabled().iter().map(|(id, _)| *id).collect();
-    let body = catalog.matugen_config(&ids, "dark");
+    let body = catalog.matugen_config(&ids);
 
     let parsed: toml::Value = toml::from_str(&body).unwrap_or_else(|e| {
         panic!("matugen would refuse this config: {e}\n{body}");

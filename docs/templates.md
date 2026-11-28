@@ -22,8 +22,11 @@ enabled     = true
 - `output_path` is a string, or a list when one body writes several files. A list
   becomes one matugen entry per destination; the hook runs once, on the last.
 - `post_hook` is how the application starts using the file: an `@import` in a
-  profile, a reload, an icon cache. It runs synchronously, in catalog order.
-  `{{ mode }}` in the hook is replaced with the palette mode.
+  profile, a reload, an icon cache. It runs synchronously, in catalog order,
+  through `sh -c`, after the whole render has finished. Hooks are assumed to be
+  independent - each one configures its own application and reads no other
+  hook's output - so the hub runs eight of them at once and reports the ones
+  that failed. `{{ mode }}` in the hook is replaced with the palette mode.
 - `enabled` defaults to `true` when the field is absent.
 
 ## The switch
@@ -69,7 +72,9 @@ nothing. `[catalog.<name>]` is metadata and is not imported.
 4. Write `matugen-palette.json` and a generated `matugen.toml` into
    `$XDG_STATE_HOME/dch/`.
 5. Run `matugen -c matugen.toml json matugen-palette.json`, which renders every
-   entry and runs its `post_hook`.
+   entry.
+6. Run each entry's `post_hook`, eight at a time. A failing hook is reported and
+   does not fail the paint: one shell's bad day is not the palette's.
 
 matugen is a renderer here. It is handed the palette file; it is never pointed at
 a wallpaper. The one exception is `dch-wall`, where no shell participates.

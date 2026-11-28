@@ -816,10 +816,7 @@ fn paint_with(
         &serde_json::to_string_pretty(&palette.to_renderer()).map_err(|e| e.to_string())?,
     )?;
     let config_file = dir.join("matugen.toml");
-    store::write_file(
-        &config_file,
-        &loaded.matugen_config(&chosen, palette.mode.as_str()),
-    )?;
+    store::write_file(&config_file, &loaded.matugen_config(&chosen))?;
 
     run(
         "matugen",
@@ -830,12 +827,37 @@ fn paint_with(
             palette_file.display().to_string(),
         ],
     )?;
+    run_hooks(&loaded, &chosen, palette.mode.as_str());
     store::write_file(&stamp_path, &stamp)?;
     Ok(vec![format!(
         "painted    {} template(s) with matugen ({})",
         chosen.len(),
         palette.mode.as_str()
     )])
+}
+
+/// Template hooks each configure one application and none of them reads
+/// another's output, so they all run at once. Serially they were the whole
+/// cost of a paint: a shell start per hook, forty times over.
+fn run_hooks(loaded: &catalog::Catalog, chosen: &[&String], mode: &str) {
+    let hooks = loaded.hooks(chosen, mode);
+    let failures = std::thread::scope(|scope| {
+        let handles: Vec<_> = hooks
+            .iter()
+            .map(|(id, hook)| scope.spawn(move || (id, run("sh", &["-c".into(), hook.clone()]))))
+            .collect();
+        handles
+            .into_iter()
+            .filter_map(|handle| match handle.join() {
+                Ok((id, Err(error))) => Some(format!("{id}: {error}")),
+                Ok((_, Ok(()))) => None,
+                Err(_) => Some("hook panicked".to_string()),
+            })
+            .collect::<Vec<_>>()
+    });
+    for failure in failures {
+        eprintln!("dch: hook failed: {failure}");
+    }
 }
 
 /// The template interface: what is on, what is off, and the file behind it.

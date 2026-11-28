@@ -125,8 +125,10 @@ impl Catalog {
 
     /// The config matugen needs to render exactly these templates, with every
     /// path already absolute. matugen is used as a renderer only: this config
-    /// never names a wallpaper and never sets one.
-    pub fn matugen_config(&self, ids: &[&String], mode: &str) -> String {
+    /// never names a wallpaper and never sets one, and it carries no hooks -
+    /// matugen starts those one at a time through the login shell, which costs
+    /// more than the work they do.
+    pub fn matugen_config(&self, ids: &[&String]) -> String {
         let mut body = String::from("[config]\nversion_check = false\n\n");
         for id in ids {
             let Some(template) = self.templates.get(*id) else {
@@ -140,8 +142,8 @@ impl Catalog {
                 .map(|raw| expand(raw).display().to_string())
                 .collect();
             // matugen 4 renders only the last entry of an output_path array.
-            // One template entry per destination, with the hook on the last, is
-            // the only shape that writes all of them.
+            // One template entry per destination is the only shape that writes
+            // all of them.
             let many = outputs.len() > 1;
             for (n, output) in outputs.iter().enumerate() {
                 let name = if many {
@@ -152,18 +154,23 @@ impl Catalog {
                 body.push_str(&format!("[templates.{name}]\n"));
                 body.push_str(&format!("input_path = {input}\n"));
                 body.push_str(&format!("output_path = {}\n", toml_string(output)));
-                if !many || n + 1 == outputs.len() {
-                    if let Some(hook) = &template.post_hook {
-                        body.push_str(&format!(
-                            "post_hook = {}\n",
-                            toml_string(&hook_for(hook, mode))
-                        ));
-                    }
-                }
                 body.push('\n');
             }
         }
         body
+    }
+
+    /// The hooks these templates want run after the render, in catalog order,
+    /// with the mode already substituted. One entry per template, however many
+    /// files it writes: a hook starts the application, not the file.
+    pub fn hooks(&self, ids: &[&String], mode: &str) -> Vec<(String, String)> {
+        ids.iter()
+            .filter_map(|id| {
+                let template = self.templates.get(*id)?;
+                let hook = template.post_hook.as_ref()?;
+                Some(((*id).clone(), hook_for(hook, mode)))
+            })
+            .collect()
     }
 }
 

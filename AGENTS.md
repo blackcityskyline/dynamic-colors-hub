@@ -4,7 +4,7 @@ DCH (dynamic-colors-hub) is a single binary that keeps one global color palette 
 
 The problem it solves: noctalia, dux, capsule and skwd-wall each extract colors from the wallpaper with their own engine and write their own palette. When two run at once they disagree, and each re-themes the apps the other just themed. DCH does not extract colors. It reads the palette the current authority produced, normalizes it, and makes every other participant consume it.
 
-DCH also owns the re-theming itself. Templates and their apply scripts live in the hub's catalog and run through matugen, which dch drives as a pure renderer. A shell repaints its own interface and, if it has one, its greeter: nothing else.
+DCH also owns the re-theming itself. Templates live in the hub's catalog: matugen renders them as a pure renderer and dch runs their apply scripts itself, together. A shell repaints its own interface and, if it has one, its greeter: nothing else.
 
 ## Repo Structure
 

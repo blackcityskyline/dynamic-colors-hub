@@ -151,7 +151,7 @@ one, so the hub adds no translation of colors and matugen is never pointed at a
 wallpaper. Because it is a renderer here, no second color engine exists.
 
 - **The switch is `enabled`, and it is the only one.** A shell's own template lists are not consulted; joining a shell means emptying them.
-- **A template's `post_hook` is part of the hub.** It runs at paint time, through the user's shell, exactly as the shell's own runner used to run it.
+- **A template's `post_hook` is part of the hub.** It runs at paint time, through `sh -c`, exactly as the shell's own runner used to run it. The hub runs the hooks, not matugen: matugen starts one hook at a time through the login shell, and on this machine that shell costs more than the hook. Hooks configure one application each and read none of each other's output, so the hub runs them together, eight at a time, and reports what fails without failing the paint.
 - **Idempotency covers the catalog too.** The stamp is `hash + mode + catalog digest + the ids selected`, so flipping a switch repaints, a targeted `dch paint <id>` does not mark the rest as painted, and an unchanged palette does not. `--force` overrides.
 - **`{{ mode }}` inside a hook is substituted by the hub**, because matugen renders template bodies and not hook strings. Inside a body it is matugen's own variable.
 - **Portability was measured, not assumed.** Every template on this machine addresses `colors.<role>.default.<format>`, which matugen reads unchanged, `| set_alpha: N` included. Three templates in noctalia's catalogs use `rgb_csv` and `darken`, formats only noctalia has; `rgb_csv` is `rgb | replace: "rgb(", "" | replace: ")", ""`, and `darken` has no equivalent and needs the body rewritten.
