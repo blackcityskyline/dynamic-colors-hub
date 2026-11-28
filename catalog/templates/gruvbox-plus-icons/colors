@@ -1,0 +1,3 @@
+{{ colors.primary.default.hex }}
+{{ colors.primary.default.hex | lighten: -20.0 }}
+{{ colors.surface.default.hex }}

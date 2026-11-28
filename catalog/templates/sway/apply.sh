@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
+config_file="$config_dir/sway/config"
+
+# sway expands ~ in include paths; keep it tilde'd so the path stays portable.
+if [[ "$config_dir" == "$HOME"/* ]]; then
+    include_dir="~/${config_dir#"$HOME"/}"
+else
+    include_dir="$config_dir"
+fi
+include_line="include $include_dir/sway/dch"
+
+mkdir -p "$(dirname "$config_file")"
+
+if [ ! -f "$config_file" ]; then
+    printf 'Warning: %s is missing; add the DCH theme include to your active Sway configuration manually:\ninclude "%s/sway/dch"\n' "$config_file" "$config_dir" >&2
+    exit 1
+fi
+
+if ! grep -q '^include .*dch' "$config_file"; then
+    printf '\n%s\n' "$include_line" >>"$config_file"
+fi

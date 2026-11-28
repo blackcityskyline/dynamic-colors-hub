@@ -1,0 +1,8 @@
+[catalog.micro]
+name = "micro"
+category = "editor"
+
+[templates.micro]
+input_path  = "dch.micro"
+output_path = "$XDG_CONFIG_HOME/micro/colorschemes/dch.micro"
+post_hook   = "bash '{{ config_dir }}/apply.sh'"

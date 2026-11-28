@@ -1,0 +1,146 @@
+[KDE]
+contrast=4
+
+[General]
+ColorScheme=dch
+Name=dch
+
+[ColorEffects:Disabled]
+Color={{colors.surface_container_lowest.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ColorAmount=0
+ColorEffect=0
+ContrastAmount=0.65
+ContrastEffect=1
+IntensityAmount=0.1
+IntensityEffect=2
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=true
+Color={{colors.surface_variant.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ColorAmount=0.025
+ColorEffect=2
+ContrastAmount=0.1
+ContrastEffect=2
+Enable=false
+IntensityAmount=0
+IntensityEffect=0
+
+[Colors:Button]
+BackgroundAlternate={{colors.surface_container_low.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+BackgroundNormal={{colors.surface_container_high.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationFocus={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationHover={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundActive={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundInactive={{colors.on_surface_variant.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundLink={{colors.secondary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNegative={{colors.error.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNeutral={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNormal={{colors.on_surface.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundPositive={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundVisited={{colors.on_secondary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+
+[Colors:Complementary]
+BackgroundAlternate={{colors.surface_container_low.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+BackgroundNormal={{colors.surface.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationFocus={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationHover={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundActive={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundInactive={{colors.on_surface_variant.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundLink={{colors.secondary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNegative={{colors.error.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNeutral={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNormal={{colors.on_primary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundPositive={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundVisited={{colors.on_secondary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+
+[Colors:Header]
+BackgroundAlternate={{colors.surface.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+BackgroundNormal={{colors.surface_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationFocus={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationHover={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundActive={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundInactive={{colors.on_surface_variant.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundLink={{colors.secondary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNegative={{colors.error.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNeutral={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNormal={{colors.on_surface.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundPositive={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundVisited={{colors.on_secondary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+
+[Colors:Header][Inactive]
+BackgroundAlternate={{colors.surface_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+BackgroundNormal={{colors.surface.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationFocus={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationHover={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundActive={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundInactive={{colors.on_surface_variant.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundLink={{colors.secondary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNegative={{colors.error.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNeutral={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNormal={{colors.on_surface.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundPositive={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundVisited={{colors.on_secondary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+
+[Colors:Selection]
+BackgroundAlternate={{colors.surface_container_low.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+BackgroundNormal={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationFocus={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationHover={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundActive={{colors.on_primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundInactive={{colors.on_surface_variant.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundLink={{colors.secondary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNegative={{colors.error_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNeutral={{colors.tertiary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNormal={{colors.on_primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundPositive={{colors.tertiary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundVisited={{colors.on_secondary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+
+[Colors:Tooltip]
+BackgroundAlternate={{colors.surface.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+BackgroundNormal={{colors.surface_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationFocus={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationHover={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundActive={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundInactive={{colors.on_surface_variant.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundLink={{colors.secondary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNegative={{colors.error.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNeutral={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNormal={{colors.on_background.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundPositive={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundVisited={{colors.on_secondary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+
+[Colors:View]
+BackgroundAlternate={{colors.surface_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+BackgroundNormal={{colors.background.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationFocus={{colors.on_primary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationHover={{colors.on_primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundActive={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundInactive={{colors.on_surface_variant.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundLink={{colors.secondary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNegative={{colors.error.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNeutral={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNormal={{colors.on_background.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundPositive={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundVisited={{colors.on_secondary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+
+[Colors:Window]
+BackgroundAlternate={{colors.primary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+BackgroundNormal={{colors.surface_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationFocus={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+DecorationHover={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundActive={{colors.primary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundInactive={{colors.on_surface_variant.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundLink={{colors.secondary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNegative={{colors.error.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNeutral={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundNormal={{colors.on_background.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundPositive={{colors.tertiary.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+ForegroundVisited={{colors.on_secondary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+
+[WM]
+activeBackground={{colors.primary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+activeBlend={{colors.on_primary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+activeForeground={{colors.on_primary_container.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+inactiveBackground={{colors.surface.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+inactiveBlend={{colors.on_surface_variant.default.rgb | replace: "rgb(", "" | replace: ")", ""}}
+inactiveForeground={{colors.on_surface_variant.default.rgb | replace: "rgb(", "" | replace: ")", ""}}

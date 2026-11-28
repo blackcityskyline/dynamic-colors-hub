@@ -16,11 +16,14 @@ feeds every participant. When a shell starts it pulls the same canonical
 palette and wallpaper through its start hook.
 
 The re-theming is the hub's too. Templates and their apply scripts live in the
-hub's catalog and run through matugen, which the hub drives as a pure renderer.
+hub's catalog: matugen renders them as a pure renderer, then the hub runs
+their apply scripts itself, several at a time.
 A shell keeps its own interface - panel, OSD, greeter - and paints nothing else.
 
 - `docs/palette-contract.md` - the schema and the rules. Start here.
 - `docs/templates.md` - the template catalog: import, switch, render, hook.
+- `catalog/` - a snapshot of the templates and apply scripts installed on this
+  machine. `sh catalog/install.sh` copies them into `~/.config/dch`.
 - `adapters/` - what each participant needs switched off and what it needs fed.
 - `AGENTS.md` - how to work on this repo.
 

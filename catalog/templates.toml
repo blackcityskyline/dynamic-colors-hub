@@ -1,0 +1,974 @@
+[templates.alacritty]
+input_path = "/home/black/.config/dch/templates/alacritty/alacritty.toml"
+output_path = "/home/black/.config/alacritty/themes/dch.toml"
+post_hook = "bash '/home/black/.config/dch/templates/alacritty/apply.sh'"
+enabled = true
+
+[templates.antigravity]
+input_path = "/home/black/.config/dch/templates/antigravity/antigravity.json"
+output_path = "/home/black/.gemini/config/theme.json"
+post_hook = "bash '/home/black/.config/dch/templates/antigravity/apply.sh'"
+enabled = false
+
+[templates.antigravity_ide]
+input_path = "/home/black/.config/dch/templates/vscode/vscode.json"
+output_path = "/home/black/.antigravity-ide/extensions/dch.dchtheme-0.0.5-universal/themes/DCHTheme-color-theme.json"
+enabled = false
+
+[templates.bat]
+input_path = "/home/black/.config/dch/templates/bat/bat.tmTheme"
+output_path = "/home/black/.config/bat/themes/dch.tmTheme"
+post_hook = "bash '/home/black/.config/dch/templates/bat/apply.sh'"
+enabled = true
+
+[templates.blender]
+input_path = "/home/black/.config/dch/templates/blender/blender_theme.py"
+output_path = "/home/black/.cache/dch/blender_theme_rendered.py"
+post_hook = "blender --background --python ~/.cache/dch/blender_theme_rendered.py"
+enabled = false
+
+[templates.blender-flatpak]
+input_path = "/home/black/.config/dch/templates/blender/blender_theme.py"
+output_path = "/home/black/.cache/dch/blender_theme_rendered.py"
+post_hook = "flatpak run org.blender.Blender --background --python ~/.cache/dch/blender_theme_rendered.py"
+enabled = false
+
+[templates.brave]
+input_path = "/home/black/.config/dch/templates/brave/manifest.json"
+output_path = "/home/black/.cache/dch/brave-theme/manifest.json"
+post_hook = "bash '/home/black/.config/dch/templates/brave/apply.sh' {{ mode }}"
+enabled = true
+
+[templates.brave-origin]
+input_path = "/home/black/.config/dch/templates/brave-origin/manifest.json"
+output_path = "/home/black/.cache/dch/brave-origin-theme/manifest.json"
+post_hook = "bash '/home/black/.config/dch/templates/brave-origin/apply.sh' {{ mode }}"
+enabled = false
+
+[templates.btop]
+input_path = "/home/black/.config/dch/templates/btop/btop.theme"
+output_path = "/home/black/.config/btop/themes/dch.theme"
+post_hook = "bash '/home/black/.config/dch/templates/btop/apply.sh'"
+enabled = true
+
+[templates.cava]
+input_path = "/home/black/.config/dch/templates/cava/cava.ini"
+output_path = "/home/black/.config/cava/themes/dch"
+post_hook = "bash '/home/black/.config/dch/templates/cava/apply.sh'"
+enabled = true
+
+[templates.chromium-based]
+input_path = "/home/black/.config/dch/templates/chromium-based/color.json"
+output_path = [
+    "/etc/chromium/policies/managed/dch-color.json",
+    "/etc/brave/policies/managed/dch-color.json",
+]
+post_hook = "bash '/home/black/.config/dch/templates/chromium-based/apply.sh' refresh"
+enabled = true
+
+[templates.claude-code]
+input_path = "/home/black/.config/dch/templates/claude-code/claude-code.json"
+output_path = "/home/black/.claude/themes/dch.json"
+enabled = true
+
+[templates.codex]
+input_path = "/home/black/.config/dch/templates/codex/codex.tmTheme"
+output_path = "/home/black/.codex/themes/dch.tmTheme"
+enabled = false
+
+[templates.cosmic]
+input_path = "/home/black/.config/dch/templates/cosmic/cosmic-colors"
+output_path = "/home/black/.cache/dch/cosmic-palette"
+post_hook = "python3 '/home/black/.config/dch/templates/cosmic/apply.py'"
+enabled = false
+
+[templates.cressida]
+input_path = "/home/black/.config/dch/templates/cressida/cressida.toml"
+output_path = "/home/black/.config/cressida/themes/dch.toml"
+enabled = false
+
+[templates.darktable]
+input_path = "/home/black/.config/dch/templates/darktable/dch.css"
+output_path = "/home/black/.config/darktable/themes/dch.css"
+enabled = false
+
+[templates.darktable-flatpak]
+input_path = "/home/black/.config/dch/templates/darktable/dch-flatpak.css"
+output_path = "/home/black/.var/app/org.darktable.Darktable/config/darktable/themes/dch.css"
+enabled = false
+
+[templates.dch_colors_extended]
+input_path = "/home/black/.config/dch/templates/dch_colors_extended/dch-colors-extended.lua"
+output_path = "/home/black/.config/hypr/dch/dch-colors-extended.lua"
+enabled = true
+
+[templates.discord_material_betterdiscord]
+input_path = "/home/black/.config/dch/templates/discord/discord-material.css"
+output_path = "/home/black/.config/BetterDiscord/themes/dch-material.theme.css"
+enabled = false
+
+[templates.discord_material_dorion]
+input_path = "/home/black/.config/dch/templates/discord/discord-material.css"
+output_path = "/home/black/.config/dorion/themes/dch-material.theme.css"
+enabled = false
+
+[templates.discord_material_equibop]
+input_path = "/home/black/.config/dch/templates/discord/discord-material.css"
+output_path = "/home/black/.config/equibop/themes/dch-material.theme.css"
+enabled = false
+
+[templates.discord_material_equicord]
+input_path = "/home/black/.config/dch/templates/discord/discord-material.css"
+output_path = "/home/black/.config/Equicord/themes/dch-material.theme.css"
+enabled = false
+
+[templates.discord_material_legcord]
+input_path = "/home/black/.config/dch/templates/discord/discord-material.css"
+output_path = "/home/black/.config/legcord/themes/dch-material.theme.css"
+enabled = false
+
+[templates.discord_material_lightcord]
+input_path = "/home/black/.config/dch/templates/discord/discord-material.css"
+output_path = "/home/black/.config/lightcord/themes/dch-material.theme.css"
+enabled = false
+
+[templates.discord_material_vencord]
+input_path = "/home/black/.config/dch/templates/discord/discord-material.css"
+output_path = "/home/black/.config/Vencord/themes/dch-material.theme.css"
+enabled = false
+
+[templates.discord_material_vencord_flatpak]
+input_path = "/home/black/.config/dch/templates/discord/discord-material.css"
+output_path = "/home/black/.var/app/com.discordapp.Discord/config/Vencord/themes/dch-material.theme.css"
+enabled = false
+
+[templates.discord_material_vesktop]
+input_path = "/home/black/.config/dch/templates/discord/discord-material.css"
+output_path = "/home/black/.config/vesktop/themes/dch-material.theme.css"
+enabled = false
+
+[templates.discord_material_vesktop_flatpak]
+input_path = "/home/black/.config/dch/templates/discord/discord-material.css"
+output_path = "/home/black/.var/app/dev.vencord.Vesktop/config/vesktop/themes/dch-material.theme.css"
+enabled = false
+
+[templates.discord_material_webcord]
+input_path = "/home/black/.config/dch/templates/discord/discord-material.css"
+output_path = "/home/black/.config/webcord/themes/dch-material.theme.css"
+enabled = false
+
+[templates.discord_midnight_betterdiscord]
+input_path = "/home/black/.config/dch/templates/discord/discord-midnight.css"
+output_path = "/home/black/.config/BetterDiscord/themes/dch.theme.css"
+enabled = false
+
+[templates.discord_midnight_dorion]
+input_path = "/home/black/.config/dch/templates/discord/discord-midnight.css"
+output_path = "/home/black/.config/dorion/themes/dch.theme.css"
+enabled = false
+
+[templates.discord_midnight_equibop]
+input_path = "/home/black/.config/dch/templates/discord/discord-midnight.css"
+output_path = "/home/black/.config/equibop/themes/dch.theme.css"
+enabled = false
+
+[templates.discord_midnight_equicord]
+input_path = "/home/black/.config/dch/templates/discord/discord-midnight.css"
+output_path = "/home/black/.config/Equicord/themes/dch.theme.css"
+enabled = false
+
+[templates.discord_midnight_legcord]
+input_path = "/home/black/.config/dch/templates/discord/discord-midnight.css"
+output_path = "/home/black/.config/legcord/themes/dch.theme.css"
+enabled = false
+
+[templates.discord_midnight_lightcord]
+input_path = "/home/black/.config/dch/templates/discord/discord-midnight.css"
+output_path = "/home/black/.config/lightcord/themes/dch.theme.css"
+enabled = false
+
+[templates.discord_midnight_vencord]
+input_path = "/home/black/.config/dch/templates/discord/discord-midnight.css"
+output_path = "/home/black/.config/Vencord/themes/dch.theme.css"
+enabled = false
+
+[templates.discord_midnight_vencord_flatpak]
+input_path = "/home/black/.config/dch/templates/discord/discord-midnight.css"
+output_path = "/home/black/.var/app/com.discordapp.Discord/config/Vencord/themes/dch.theme.css"
+enabled = false
+
+[templates.discord_midnight_vesktop]
+input_path = "/home/black/.config/dch/templates/discord/discord-midnight.css"
+output_path = "/home/black/.config/vesktop/themes/dch.theme.css"
+enabled = false
+
+[templates.discord_midnight_vesktop_flatpak]
+input_path = "/home/black/.config/dch/templates/discord/discord-midnight.css"
+output_path = "/home/black/.var/app/dev.vencord.Vesktop/config/vesktop/themes/dch.theme.css"
+enabled = false
+
+[templates.discord_midnight_webcord]
+input_path = "/home/black/.config/dch/templates/discord/discord-midnight.css"
+output_path = "/home/black/.config/webcord/themes/dch.theme.css"
+enabled = false
+
+[templates.discord_system24_betterdiscord]
+input_path = "/home/black/.config/dch/templates/discord/discord-system24.css"
+output_path = "/home/black/.config/BetterDiscord/themes/discord-system24.css"
+enabled = false
+
+[templates.discord_system24_dorion]
+input_path = "/home/black/.config/dch/templates/discord/discord-system24.css"
+output_path = "/home/black/.config/dorion/themes/discord-system24.css"
+enabled = false
+
+[templates.discord_system24_equibop]
+input_path = "/home/black/.config/dch/templates/discord/discord-system24.css"
+output_path = "/home/black/.config/equibop/themes/discord-system24.css"
+enabled = false
+
+[templates.discord_system24_equicord]
+input_path = "/home/black/.config/dch/templates/discord/discord-system24.css"
+output_path = "/home/black/.config/Equicord/themes/discord-system24.css"
+enabled = false
+
+[templates.discord_system24_legcord]
+input_path = "/home/black/.config/dch/templates/discord/discord-system24.css"
+output_path = "/home/black/.config/legcord/themes/discord-system24.css"
+enabled = false
+
+[templates.discord_system24_lightcord]
+input_path = "/home/black/.config/dch/templates/discord/discord-system24.css"
+output_path = "/home/black/.config/lightcord/themes/discord-system24.css"
+enabled = false
+
+[templates.discord_system24_vencord]
+input_path = "/home/black/.config/dch/templates/discord/discord-system24.css"
+output_path = "/home/black/.config/Vencord/themes/discord-system24.css"
+enabled = false
+
+[templates.discord_system24_vencord_flatpak]
+input_path = "/home/black/.config/dch/templates/discord/discord-system24.css"
+output_path = "/home/black/.var/app/com.discordapp.Discord/config/Vencord/themes/discord-system24.css"
+enabled = false
+
+[templates.discord_system24_vesktop]
+input_path = "/home/black/.config/dch/templates/discord/discord-system24.css"
+output_path = "/home/black/.config/vesktop/themes/discord-system24.css"
+enabled = false
+
+[templates.discord_system24_vesktop_flatpak]
+input_path = "/home/black/.config/dch/templates/discord/discord-system24.css"
+output_path = "/home/black/.var/app/dev.vencord.Vesktop/config/vesktop/themes/discord-system24.css"
+enabled = false
+
+[templates.discord_system24_webcord]
+input_path = "/home/black/.config/dch/templates/discord/discord-system24.css"
+output_path = "/home/black/.config/webcord/themes/discord-system24.css"
+enabled = false
+
+[templates.doris]
+input_path = "/home/black/.config/dch/templates/doris/dch-theme.toml"
+output_path = "/home/black/.config/doris/themes/dch.toml"
+enabled = true
+
+[templates.driftwm]
+input_path = "/home/black/.config/dch/templates/driftwm/driftwm-colors"
+output_path = "/home/black/.cache/dch-driftwm-colors"
+post_hook = "bash '/home/black/.config/dch/templates/driftwm/apply.sh'"
+enabled = false
+
+[templates.dynamic-island]
+input_path = "/home/black/.config/dch/templates/dynamic-island/dch-theme.conf"
+output_path = "/home/black/.config/dynamic-island/dch-theme.conf"
+enabled = true
+
+[templates.fastfetch]
+input_path = "/home/black/.config/dch/templates/fastfetch/fastfetch-colors.jsonc"
+output_path = "/home/black/.config/fastfetch/themes/dch.jsonc"
+post_hook = "bash '/home/black/.config/dch/templates/fastfetch/apply.sh'"
+enabled = true
+
+[templates.fcitx5]
+input_path = "/home/black/.config/dch/templates/fcitx5/theme.conf"
+output_path = "/home/black/.local/share/fcitx5/themes/dch/theme.conf"
+post_hook = "bash '/home/black/.config/dch/templates/fcitx5/apply.sh'"
+enabled = false
+
+[templates.feishin]
+input_path = "/home/black/.config/dch/templates/feishin/custom.css"
+output_path = "/home/black/.config/feishin/custom.css"
+enabled = false
+
+[templates.fish]
+input_path = "/home/black/.config/dch/templates/fish/fish-colors.fish"
+output_path = "/home/black/.config/fish/colors.fish"
+enabled = true
+
+[templates.foot]
+input_path = "/home/black/.config/dch/templates/foot/foot"
+output_path = "/home/black/.config/foot/themes/dch"
+post_hook = "bash '/home/black/.config/dch/templates/foot/apply.sh'"
+enabled = true
+
+[templates.fuzzel]
+input_path = "/home/black/.config/dch/templates/fuzzel/fuzzel.conf"
+output_path = "/home/black/.config/fuzzel/themes/dch"
+post_hook = "bash '/home/black/.config/dch/templates/fuzzel/apply.sh'"
+enabled = false
+
+[templates.fzf_bash]
+input_path = "/home/black/.config/dch/templates/fzf/fzf.sh"
+output_path = "/home/black/.config/fzf/themes/dch.sh"
+enabled = true
+
+[templates.fzf_fish]
+input_path = "/home/black/.config/dch/templates/fzf/fzf.fish"
+output_path = "/home/black/.config/fzf/themes/dch.fish"
+enabled = true
+
+[templates.ghostty]
+input_path = "/home/black/.config/dch/templates/ghostty/ghostty"
+output_path = "/home/black/.config/ghostty/themes/dch"
+post_hook = "bash '/home/black/.config/dch/templates/ghostty/apply.sh'"
+enabled = true
+
+[templates.gimp]
+input_path = "/home/black/.config/dch/templates/gimp/gimp.css"
+output_path = "/home/black/.config/GIMP/3.2/gimp.css"
+enabled = false
+
+[templates.gimp-flatpak]
+input_path = "/home/black/.config/dch/templates/gimp/gimp.css"
+output_path = "/home/black/.var/app/org.gimp.GIMP/config/GIMP/3.2/gimp.css"
+enabled = false
+
+[templates.glow]
+input_path = "/home/black/.config/dch/templates/glow/glow.json"
+output_path = "/home/black/.config/glow/dch.json"
+enabled = true
+
+[templates.gram]
+input_path = "/home/black/.config/dch/templates/zed/zed.json"
+output_path = "/home/black/.config/gram/themes/dch.json"
+enabled = false
+
+[templates.gruvbox_plus_icons]
+input_path = "/home/black/.config/dch/templates/gruvbox-plus-icons/colors"
+output_path = "colors-final"
+post_hook = "bash '/home/black/.config/dch/templates/gruvbox-plus-icons/apply.sh'"
+enabled = false
+
+[templates.gtk3]
+input_path = "/home/black/.config/dch/templates/gtk3/gtk3.css"
+output_path = "/home/black/.config/gtk-3.0/dch.css"
+post_hook = "bash '/home/black/.config/dch/templates/gtk3/apply.sh' {{ mode }}"
+enabled = true
+
+[templates.gtk4]
+input_path = "/home/black/.config/dch/templates/gtk4/gtk4.css"
+output_path = "/home/black/.config/gtk-4.0/dch.css"
+post_hook = "bash '/home/black/.config/dch/templates/gtk4/apply.sh' {{ mode }}"
+enabled = true
+
+[templates.halloy]
+input_path = "/home/black/.config/dch/templates/halloy/halloy.toml"
+output_path = "/home/black/.config/halloy/themes/dch.toml"
+post_hook = "bash '/home/black/.config/dch/templates/halloy/apply.sh'"
+enabled = false
+
+[templates.helix]
+input_path = "/home/black/.config/dch/templates/helix/helix.toml"
+output_path = "/home/black/.config/helix/themes/dch.toml"
+enabled = true
+
+[templates.herdr]
+input_path = "/home/black/.config/dch/templates/herdr/herdr-colors.toml"
+output_path = "/home/black/.config/herdr/dch-colors.toml"
+post_hook = "bash '/home/black/.config/dch/templates/herdr/apply.sh'"
+enabled = true
+
+[templates.heroiclauncher]
+input_path = "/home/black/.config/dch/templates/heroiclauncher/heroic.css"
+output_path = "/home/black/.config/heroic/themes/matugen.css"
+enabled = true
+
+[templates.heroiclauncher-flatpak]
+input_path = "/home/black/.config/dch/templates/heroiclauncher/heroic.css"
+output_path = "/home/black/.var/app/com.heroicgameslauncher.hgl/config/heroic/themes/matugen.css"
+enabled = false
+
+[templates.hyprfm]
+input_path = "/home/black/.config/dch/templates/hyprfm/dch-theme.toml"
+output_path = "/home/black/.config/hyprfm/themes/dch.toml"
+post_hook = "bash '/home/black/.config/dch/templates/hyprfm/apply.sh'"
+enabled = true
+
+[templates.hyprland]
+input_path = "/home/black/.config/dch/templates/hyprland/hyprland.lua"
+output_path = "/home/black/.config/hypr/dch.lua"
+post_hook = "bash '/home/black/.config/dch/templates/hyprland/apply.sh' apply"
+enabled = true
+
+[templates.hyprtoolkit]
+input_path = "/home/black/.config/dch/templates/hyprtoolkit/hyprtoolkit.conf"
+output_path = "/home/black/.config/hypr/hyprtoolkit.conf"
+enabled = true
+
+[templates.inkscape]
+input_path = "/home/black/.config/dch/templates/inkscape/user.css"
+output_path = "/home/black/.config/inkscape/ui/user.css"
+enabled = false
+
+[templates.inkscape-flatpak]
+input_path = "/home/black/.config/dch/templates/inkscape/user.css"
+output_path = "/home/black/.var/app/org.inkscape.Inkscape/config/inkscape/ui/user.css"
+enabled = false
+
+[templates.jay]
+input_path = "/home/black/.config/dch/templates/jay/jay.toml"
+output_path = "/home/black/.cache/dch/templates/jay-theme.toml"
+post_hook = "bash '/home/black/.config/dch/templates/jay/apply.sh'"
+enabled = false
+
+[templates.karere]
+input_path = "/home/black/.config/dch/templates/karere/karere.css"
+output_path = "/home/black/.config/karere/custom.css"
+enabled = false
+
+[templates.kcolorscheme]
+input_path = "/home/black/.config/dch/templates/kcolorscheme/kcolorscheme.colors"
+output_path = "/home/black/.local/share/color-schemes/dch.colors"
+enabled = true
+
+[templates.kitty]
+input_path = "/home/black/.config/dch/templates/kitty/kitty.conf"
+output_path = "/home/black/.config/kitty/themes/dch.conf"
+post_hook = "bash '/home/black/.config/dch/templates/kitty/apply.sh'"
+enabled = true
+
+[templates.konsole]
+input_path = "/home/black/.config/dch/templates/konsole/dch.colorscheme"
+output_path = "/home/black/.local/share/konsole/dch.colorscheme"
+post_hook = "bash '/home/black/.config/dch/templates/konsole/apply.sh'"
+enabled = false
+
+[templates.labwc]
+input_path = "/home/black/.config/dch/templates/labwc/labwc.conf"
+output_path = "/home/black/.config/labwc/dch.conf"
+post_hook = "bash '/home/black/.config/dch/templates/labwc/apply.sh'"
+enabled = true
+
+[templates.lazydocker]
+input_path = "/home/black/.config/dch/templates/lazydocker/lazydocker.yml"
+output_path = "/home/black/.config/lazydocker/themes/dch.yml"
+post_hook = "bash '/home/black/.config/dch/templates/lazydocker/apply.sh'"
+enabled = true
+
+[templates.lazygit]
+input_path = "/home/black/.config/dch/templates/lazygit/lazygit.yml"
+output_path = "/home/black/.config/lazygit/themes/dch.yml"
+post_hook = "bash '/home/black/.config/dch/templates/lazygit/apply.sh'"
+enabled = true
+
+[templates.lazyvim]
+input_path = "/home/black/.config/dch/templates/lazyvim/dch.lua"
+output_path = "/home/black/.config/nvim/colors/dch.lua"
+post_hook = "bash '/home/black/.config/dch/templates/lazyvim/apply.sh'"
+enabled = true
+
+[templates.libreoffice]
+input_path = "/home/black/.config/dch/templates/libreoffice/Theme_Colors.xcu"
+output_path = "/home/black/.local/state/dch/libreoffice-theme-staging/Theme_Colors.xcu"
+post_hook = "bash '/home/black/.config/dch/templates/libreoffice/apply.sh'"
+enabled = false
+
+[templates.lsd]
+input_path = "/home/black/.config/dch/templates/lsd/colors.yaml"
+output_path = "/home/black/.config/lsd/colors.yaml"
+post_hook = "bash '/home/black/.config/dch/templates/lsd/apply.sh'"
+enabled = false
+
+[templates.macos_icons]
+input_path = "/home/black/.config/dch/templates/macos_icons/colors"
+output_path = "/home/black/.config/dch/templates/macos_icons/colors-final"
+post_hook = "bash '/home/black/.config/dch/templates/macos_icons/apply.sh' {{ mode }}"
+enabled = true
+
+[templates.mailspring_package]
+input_path = "/home/black/.config/dch/templates/mailspring/package.json"
+output_path = "/home/black/.config/Mailspring/packages/dch/package.json"
+enabled = false
+
+[templates.mailspring_package_flatpak]
+input_path = "/home/black/.config/dch/templates/mailspring/package.json"
+output_path = "/home/black/.var/app/com.getmailspring.Mailspring/config/Mailspring/packages/dch/package.json"
+enabled = false
+
+[templates.mailspring_variables]
+input_path = "/home/black/.config/dch/templates/mailspring/ui-variables.less"
+output_path = "/home/black/.config/Mailspring/packages/dch/styles/ui-variables.less"
+enabled = false
+
+[templates.mailspring_variables_flatpak]
+input_path = "/home/black/.config/dch/templates/mailspring/ui-variables.less"
+output_path = "/home/black/.var/app/com.getmailspring.Mailspring/config/Mailspring/packages/dch/styles/ui-variables.less"
+enabled = false
+
+[templates.mango]
+input_path = "/home/black/.config/dch/templates/mango/mango.conf"
+output_path = "/home/black/.config/mango/dch.conf"
+post_hook = "bash '/home/black/.config/dch/templates/mango/apply.sh'"
+enabled = false
+
+[templates.meiro]
+input_path = "/home/black/.config/dch/templates/meiro/colors.json"
+output_path = "/home/black/.config/Meiro/colors.json"
+enabled = false
+
+[templates.micro]
+input_path = "/home/black/.config/dch/templates/micro/dch.micro"
+output_path = "/home/black/.config/micro/colorschemes/dch.micro"
+post_hook = "bash '/home/black/.config/dch/templates/micro/apply.sh'"
+enabled = false
+
+[templates.mpv]
+input_path = "/home/black/.config/dch/templates/mpv/mpv.conf.template"
+output_path = "/home/black/.config/mpv/dch.conf"
+enabled = true
+
+[templates.musescore]
+input_path = "/home/black/.config/dch/templates/musescore/MuseScore4.ini"
+output_path = "/home/black/.config/MuseScore/dch.ini"
+post_hook = "bash '/home/black/.config/dch/templates/musescore/apply.sh'"
+enabled = false
+
+[templates.nchat]
+input_path = "/home/black/.config/dch/templates/nchat/color.conf"
+output_path = "/home/black/.config/nchat/color.conf"
+enabled = false
+
+[templates.niri]
+input_path = "/home/black/.config/dch/templates/niri/niri.kdl"
+output_path = "/home/black/.config/niri/dch.kdl"
+post_hook = "bash '/home/black/.config/dch/templates/niri/apply.sh' apply"
+enabled = true
+
+[templates.nvim-base16]
+input_path = "/home/black/.config/dch/templates/neovim/matugen-template.lua"
+output_path = "/home/black/.config/nvim/lua/matugen.lua"
+post_hook = "bash '/home/black/.config/dch/templates/neovim/apply.sh'"
+enabled = true
+
+[templates.obs]
+input_path = "/home/black/.config/dch/templates/obs/matugen.obt"
+output_path = "/home/black/.config/obs-studio/themes/matugen.obt"
+enabled = false
+
+[templates.obsidian]
+input_path = "/home/black/.config/dch/templates/obsidian/obsidian.css"
+output_path = [
+    "/home/black/dev/me/trading-journal/.obsidian/snippets/dch.css",
+    "/home/black/dev/me/workout-helper/.obsidian/snippets/dch.css",
+    "/home/black/Documents/backup-trading-20261029/.obsidian/snippets/dch.css",
+    "/home/black/Documents/dev-notes/.obsidian/snippets/dch.css",
+    "/home/black/Documents/obsidian_detailed_vault/.obsidian/snippets/dch.css",
+    "/home/black/Documents/trading/.obsidian/snippets/dch.css",
+    "/home/black/Documents/workout/.obsidian/snippets/dch.css",
+]
+post_hook = "bash '/home/black/.config/dch/templates/obsidian/apply.sh' apply"
+enabled = true
+
+[templates.oh-my-posh]
+input_path = "/home/black/.config/dch/templates/oh-my-posh/palette.json"
+output_path = "/home/black/.config/oh-my-posh/dch-palette.json"
+post_hook = "python3 '/home/black/.config/dch/templates/oh-my-posh/apply.py' apply"
+enabled = false
+
+[templates.opencode]
+input_path = "/home/black/.config/dch/templates/opencode/opencode.json"
+output_path = "/home/black/.config/opencode/themes/matugen.json"
+enabled = true
+
+[templates.pandora-launcher]
+input_path = "/home/black/.config/dch/templates/pandora-launcher/pandora-launcher.json"
+output_path = "/home/black/.local/share/PandoraLauncher/themes/dch.json"
+enabled = false
+
+[templates.pear-desktop]
+input_path = "/home/black/.config/dch/templates/pear-desktop/pearColors.css"
+output_path = "/home/black/.config/YouTube Music/dch.css"
+post_hook = "bash '/home/black/.config/dch/templates/pear-desktop/apply.sh'"
+enabled = true
+
+[templates.pi-agent]
+input_path = "/home/black/.config/dch/templates/pi-agent/pi-theme.json"
+output_path = "/home/black/.pi/agent/themes/dch.json"
+post_hook = "bash '/home/black/.config/dch/templates/pi-agent/apply.sh'"
+enabled = true
+
+[templates.prismlauncher]
+input_path = "/home/black/.config/dch/templates/prismlauncher/prismlauncher.json"
+output_path = "/home/black/.local/share/PrismLauncher/themes/Matugen/theme.json"
+enabled = false
+
+[templates.prismlauncher_flatpak]
+input_path = "/home/black/.config/dch/templates/prismlauncher/prismlauncher.json"
+output_path = "/home/black/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/themes/Matugen/theme.json"
+enabled = false
+
+[templates.pywalfox]
+input_path = "/home/black/.config/dch/templates/pywalfox/pywalfox.json"
+output_path = "/home/black/.cache/wal/colors.json"
+enabled = false
+
+[templates.pywalfox-beta4]
+input_path = "/home/black/.config/dch/templates/pywalfox-beta4/pywalfox.json"
+output_path = "/home/black/.cache/wal/colors.json"
+enabled = false
+
+[templates.qt]
+input_path = "/home/black/.config/dch/templates/qt/qtct.conf"
+output_path = [
+    "/home/black/.config/qt5ct/colors/dch.conf",
+    "/home/black/.config/qt6ct/colors/dch.conf",
+]
+enabled = true
+
+[templates.qutebrowser]
+input_path = "/home/black/.config/dch/templates/qutebrowser/template.py"
+output_path = "/home/black/.config/qutebrowser/dch/colors.py"
+post_hook = 'sh "${XDG_STATE_HOME:-$HOME/.local/state}/dch/community-templates/qutebrowser/reload.sh"'
+enabled = false
+
+[templates.ratune]
+input_path = "/home/black/.config/dch/templates/ratune/ratune.toml"
+output_path = "/home/black/.config/ratune/theme.generated.toml"
+post_hook = "bash '/home/black/.config/dch/templates/ratune/apply.sh'"
+enabled = false
+
+[templates.rhun]
+input_path = "/home/black/.config/dch/templates/rhun/rhun.theme"
+output_path = "/home/black/.config/rhun/themes/dch.theme"
+enabled = false
+
+[templates.rio]
+input_path = "/home/black/.config/dch/templates/rio/rio.toml"
+output_path = "/home/black/.config/rio/themes/dch.toml"
+post_hook = "bash '/home/black/.config/dch/templates/rio/apply.sh'"
+enabled = true
+
+[templates.rofi]
+input_path = "/home/black/.config/dch/templates/rofi/rofi.rasi"
+output_path = "/home/black/.config/rofi/dch.rasi"
+enabled = true
+
+[templates.scroll]
+input_path = "/home/black/.config/dch/templates/scroll/scroll"
+output_path = "/home/black/.config/scroll/dch"
+post_hook = "bash '/home/black/.config/dch/templates/scroll/apply.sh'"
+enabled = false
+
+[templates.seanime]
+input_path = "/home/black/.config/dch/templates/seanime/palette.css"
+output_path = "/home/black/.local/state/dch/seanime/palette.css"
+enabled = false
+
+[templates.senpai]
+input_path = "/home/black/.config/dch/templates/senpai/senpai-colors.scfg"
+output_path = "/home/black/.config/senpai/themes/dch.scfg"
+post_hook = "bash '/home/black/.config/dch/templates/senpai/apply.sh'"
+enabled = false
+
+[templates.serein]
+input_path = "/home/black/.config/dch/templates/serein/colors.json"
+output_path = "/home/black/.local/share/serein/extensions/themes/dch/package.json"
+post_hook = "bash '/home/black/.config/dch/templates/serein/reload.sh'"
+enabled = false
+
+[templates.sidra]
+input_path = "/home/black/.config/dch/templates/sidra/sidra-theme.json"
+output_path = "/home/black/.config/Sidra/custom-theme.json"
+enabled = false
+
+[templates.sioyek]
+input_path = "/home/black/.config/dch/templates/sioyek/sioyek.config"
+output_path = "/home/black/.config/sioyek/themes/dch.config"
+post_hook = "bash '/home/black/.config/dch/templates/sioyek/apply.sh'"
+enabled = false
+
+[templates.siyuan]
+input_path = "/home/black/.config/dch/templates/siyuan/siyuan.css"
+output_path = "/home/black/Documents/SiYuan/conf/appearance/themes/dch-siyuan/theme.css"
+enabled = false
+
+[templates.siyuan-dot]
+input_path = "/home/black/.config/dch/templates/siyuan/siyuan.css"
+output_path = "/home/black/.siyuan/conf/appearance/themes/dch-siyuan/theme.css"
+enabled = false
+
+[templates.siyuan-home]
+input_path = "/home/black/.config/dch/templates/siyuan/siyuan.css"
+output_path = "/home/black/SiYuan/conf/appearance/themes/dch-siyuan/theme.css"
+enabled = false
+
+[templates.slick]
+input_path = "/home/black/.config/dch/templates/slick/theme.json"
+output_path = "/home/black/.config/slick/slick/dch-theme.json"
+post_hook = "python3 '/home/black/.config/dch/templates/slick/apply.py'"
+enabled = false
+
+[templates.snappy-switcher]
+input_path = "/home/black/.config/dch/templates/snappy-switcher/dch.ini"
+output_path = "/home/black/.config/snappy-switcher/themes/dch.ini"
+post_hook = "bash '/home/black/.config/dch/templates/snappy-switcher/apply.sh'"
+enabled = true
+
+[templates.sone]
+input_path = "/home/black/.config/dch/templates/sone/theme.json"
+output_path = "/home/black/.config/sone/theme.json"
+enabled = false
+
+[templates.sone-flatpak]
+input_path = "/home/black/.config/dch/templates/sone/theme.json"
+output_path = "/home/black/.var/app/io.github.lullabyX.sone/config/sone/theme.json"
+enabled = false
+
+[templates.sone-snap]
+input_path = "/home/black/.config/dch/templates/sone/theme.json"
+output_path = "/home/black/snap/sone/current/.config/sone/theme.json"
+enabled = false
+
+[templates.sonora]
+input_path = "/home/black/.config/dch/templates/sonora/sonora.json"
+output_path = "/home/black/.config/sonora/themes/dch.json"
+post_hook = "bash '/home/black/.config/dch/templates/sonora/apply.sh' native"
+enabled = true
+
+[templates.sonora-flatpak]
+input_path = "/home/black/.config/dch/templates/sonora/sonora.json"
+output_path = "/home/black/.var/app/io.github.nolight132.sonora/config/sonora/themes/dch.json"
+post_hook = "bash '/home/black/.config/dch/templates/sonora/apply.sh' flatpak"
+enabled = false
+
+[templates.speedcrunch]
+input_path = "/home/black/.config/dch/templates/speedcrunch/speedcrunch.json"
+output_path = "/home/black/.local/share/SpeedCrunch/color-schemes/DCH.json"
+enabled = false
+
+[templates.spicetify]
+input_path = "/home/black/.config/dch/templates/spicetify/spicetify.ini"
+output_path = "/home/black/.config/spicetify/Themes/Comfy/color.ini"
+post_hook = "bash '/home/black/.config/dch/templates/spicetify/apply.sh'"
+enabled = false
+
+[templates.spicetify_colorful]
+input_path = "/home/black/.config/dch/templates/spicetify/spicetify_colorful.ini"
+output_path = "/home/black/.config/spicetify/Themes/Colorful/color.ini"
+post_hook = "bash '/home/black/.config/dch/templates/spicetify/apply.sh'"
+enabled = false
+
+[templates.starship]
+input_path = "/home/black/.config/dch/templates/starship/starship.toml"
+output_path = "/home/black/.cache/dch/starship-palette.toml"
+post_hook = "bash '/home/black/.config/dch/templates/starship/apply.sh'"
+enabled = false
+
+[templates.steam]
+input_path = "/home/black/.config/dch/templates/steam/steam.css"
+output_path = "/home/black/.steam/steam/steamui/skins/Material-Theme/css/main/colors/matugen.css"
+enabled = false
+
+[templates.strata]
+input_path = "/home/black/.config/dch/templates/strata/strata.toml"
+output_path = "/home/black/.config/strata/themes/dch.toml"
+enabled = true
+
+[templates.superfile]
+input_path = "/home/black/.config/dch/templates/superfile/superfile.toml"
+output_path = "/home/black/.config/superfile/theme/dch.toml"
+post_hook = "bash '/home/black/.config/dch/templates/superfile/apply.sh'"
+enabled = false
+
+[templates.supersonic]
+input_path = "/home/black/.config/dch/templates/supersonic/dch.toml"
+output_path = "/home/black/.config/supersonic/themes/dch.toml"
+post_hook = "bash '/home/black/.config/dch/templates/supersonic/apply.sh' native"
+enabled = false
+
+[templates.supersonic-flatpak]
+input_path = "/home/black/.config/dch/templates/supersonic/dch.toml"
+output_path = "/home/black/.var/app/io.github.dweymouth.supersonic/config/supersonic/themes/dch.toml"
+post_hook = "bash '/home/black/.config/dch/templates/supersonic/apply.sh' flatpak"
+enabled = false
+
+[templates.surgedm]
+input_path = "/home/black/.config/dch/templates/surgedm/surgedm.toml"
+output_path = "/home/black/.config/surge/themes/dch.toml"
+post_hook = ""
+enabled = true
+
+[templates.sway]
+input_path = "/home/black/.config/dch/templates/sway/sway"
+output_path = "/home/black/.config/sway/dch"
+post_hook = "bash '/home/black/.config/dch/templates/sway/apply.sh'"
+enabled = false
+
+[templates.tahoe_icons]
+input_path = "/home/black/.config/dch/templates/tahoe-icons/colors"
+output_path = "/home/black/.config/dch/templates/tahoe-icons/colors-final"
+post_hook = "bash '/home/black/.config/dch/templates/tahoe-icons/apply.sh'"
+enabled = true
+
+[templates.tauon]
+input_path = "/home/black/.config/dch/templates/tauon/tauon.txt"
+output_path = "/home/black/.local/share/TauonMusicBox/theme/DCH.ttheme"
+enabled = false
+
+[templates.telegram]
+input_path = "/home/black/.config/dch/templates/telegram/telegram.tdesktop-theme"
+output_path = "/home/black/.config/telegram-desktop/themes/dch/colors.tdesktop-theme"
+post_hook = "bash '/home/black/.config/dch/templates/telegram/apply.sh' {{ mode }}"
+enabled = true
+
+[templates.thunderbird]
+input_path = "/home/black/.config/dch/templates/thunderbird/dch.css"
+output_path = "/home/black/.cache/dch/thunderbird/dch.css"
+post_hook = "bash '/home/black/.config/dch/templates/thunderbird/apply.sh'"
+enabled = false
+
+[templates.tmux]
+input_path = "/home/black/.config/dch/templates/tmux/tmux.conf"
+output_path = "/home/black/.config/tmux/themes/dch.conf"
+post_hook = "bash '/home/black/.config/dch/templates/tmux/apply.sh'"
+enabled = true
+
+[templates.tuios]
+input_path = "/home/black/.config/dch/templates/tuios/tuios.json"
+output_path = "/home/black/.config/tuios/themes/dch.json"
+enabled = false
+
+[templates.umbriel]
+input_path = "/home/black/.config/dch/templates/umbriel/umbriel.toml"
+output_path = "/home/black/.config/umbriel/dch.toml"
+post_hook = "bash '/home/black/.config/dch/templates/umbriel/apply.sh'"
+enabled = true
+
+[templates.ungoogled_chromium_theme]
+input_path = "/home/black/.config/dch/templates/ungoogled-chromium/manifest.json"
+output_path = "/home/black/.cache/dch/ungoogled-chromium/theme/manifest.json"
+post_hook = "bash '/home/black/.config/dch/templates/ungoogled-chromium/apply.sh'"
+enabled = false
+
+[templates.uosc]
+input_path = "/home/black/.config/dch/templates/uosc/uosc.conf.template"
+output_path = "/home/black/.config/mpv/script-opts/uosc.conf"
+enabled = true
+
+[templates.velo]
+input_path = "/home/black/.config/dch/templates/velo/palette.json"
+output_path = "/home/black/.config/velo/palettes/current-dch-override.json"
+post_hook = "bash '/home/black/.config/dch/templates/velo/apply.sh' {{ mode }}"
+enabled = false
+
+[templates.vicinae]
+input_path = "/home/black/.config/dch/templates/vicinae/vicinae.toml"
+output_path = "/home/black/.local/share/vicinae/themes/dch.toml"
+post_hook = "bash '/home/black/.config/dch/templates/vicinae/apply.sh'"
+enabled = true
+
+[templates.vim]
+input_path = "/home/black/.config/dch/templates/vim/vim-colors.vim"
+output_path = "/home/black/.config/vim/colors.vim"
+enabled = true
+
+[templates.vscode_code]
+input_path = "/home/black/.config/dch/templates/vscode/vscode.json"
+output_path = "/home/black/.vscode/extensions/dch.dchtheme-0.0.5/themes/DCHTheme-color-theme.json"
+enabled = false
+
+[templates.vscode_codium]
+input_path = "/home/black/.config/dch/templates/vscode/vscode.json"
+output_path = [
+    "/home/black/.vscode-oss/extensions/dch.dchtheme-0.0.5-universal/themes/DCHTheme-color-theme.json",
+    "/home/black/.vscode-oss/extensions/dch.dchtheme-0.0.5/themes/DCHTheme-color-theme.json",
+]
+enabled = false
+
+[templates.walker]
+input_path = "/home/black/.config/dch/templates/walker/walker.css"
+output_path = "/home/black/.config/walker/themes/dch/style.css"
+post_hook = "bash '/home/black/.config/dch/templates/walker/apply.sh'"
+enabled = false
+
+[templates.wezterm]
+input_path = "/home/black/.config/dch/templates/wezterm/wezterm.toml"
+output_path = "/home/black/.config/wezterm/colors/DCH.toml"
+post_hook = "bash '/home/black/.config/dch/templates/wezterm/apply.sh'"
+enabled = false
+
+[templates.whitesur_icons]
+input_path = "/home/black/.config/dch/templates/whitesur-icons/colors"
+output_path = "colors-final"
+post_hook = "bash '/home/black/.config/dch/templates/whitesur-icons/apply.sh'"
+enabled = false
+
+[templates.yazi]
+input_path = "/home/black/.config/dch/templates/yazi/yazi.toml"
+output_path = "/home/black/.config/yazi/flavors/dch.yazi/flavor.toml"
+post_hook = "bash '/home/black/.config/dch/templates/yazi/apply.sh'"
+enabled = true
+
+[templates.yazi-syntax]
+input_path = "/home/black/.config/dch/templates/yazi/yazi.tmTheme"
+output_path = "/home/black/.config/yazi/flavors/dch.yazi/tmtheme.xml"
+enabled = true
+
+[templates.yeet]
+input_path = "/home/black/.config/dch/templates/yeet/yeet.css"
+output_path = "/home/black/.config/yeet/style.css"
+enabled = false
+
+[templates.yt-x]
+input_path = "/home/black/.config/dch/templates/yt-x/yt-x.conf.template"
+output_path = "/home/black/.config/yt-x/config"
+enabled = true
+
+[templates.ytm-player]
+input_path = "/home/black/.config/dch/templates/ytm-player/theme.toml"
+output_path = "/home/black/.config/ytm-player/theme.toml"
+enabled = true
+
+[templates.zathura]
+input_path = "/home/black/.config/dch/templates/zathura/zathurarc"
+output_path = "/home/black/.config/zathura/dchrc"
+post_hook = "bash '/home/black/.config/dch/templates/zathura/apply.sh'"
+enabled = true
+
+[templates.zathura-flatpak]
+input_path = "/home/black/.config/dch/templates/zathura/zathurarc"
+output_path = "/home/black/.var/app/org.pwmt.zathura/config/zathura/dchrc"
+post_hook = "bash '/home/black/.config/dch/templates/zathura/apply.sh'"
+enabled = false
+
+[templates.zed]
+input_path = "/home/black/.config/dch/templates/zed/zed.json"
+output_path = "/home/black/.config/zed/themes/dch.json"
+enabled = true
+
+[templates.zellij]
+input_path = "/home/black/.config/dch/templates/zellij/zellij.kdl"
+output_path = "/home/black/.config/zellij/themes/dch.kdl"
+enabled = false
+
+[templates.zen_browser_chrome]
+input_path = "/home/black/.config/dch/templates/zen-browser/zen-userChrome.css"
+output_path = "/home/black/.cache/dch/zen-browser/zen-userChrome.css"
+post_hook = "bash '/home/black/.config/dch/templates/zen-browser/apply.sh'"
+enabled = true
+
+[templates.zen_browser_content]
+input_path = "/home/black/.config/dch/templates/zen-browser/zen-userContent.css"
+output_path = "/home/black/.cache/dch/zen-browser/zen-userContent.css"
+post_hook = "bash '/home/black/.config/dch/templates/zen-browser/apply.sh'"
+enabled = true

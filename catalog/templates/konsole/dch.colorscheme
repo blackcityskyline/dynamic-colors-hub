@@ -1,0 +1,100 @@
+[Background]
+Color={{ colors.terminal_background.default.red }}, {{ colors.terminal_background.default.green }}, {{ colors.terminal_background.default.blue }}
+
+[BackgroundFaint]
+Color={{ colors.terminal_background.default.red }}, {{ colors.terminal_background.default.green }}, {{ colors.terminal_background.default.blue }}
+
+[BackgroundIntense]
+Color={{ colors.terminal_background.default.red }}, {{ colors.terminal_background.default.green }}, {{ colors.terminal_background.default.blue }}
+
+[Color0]
+Color={{ colors.terminal_normal_black.default.red }}, {{ colors.terminal_normal_black.default.green }}, {{ colors.terminal_normal_black.default.blue }}
+
+[Color0Faint]
+Color={{ colors.terminal_normal_black.default.red }}, {{ colors.terminal_normal_black.default.green }}, {{ colors.terminal_normal_black.default.blue }}
+
+[Color0Intense]
+Color={{ colors.terminal_bright_black.default.red }}, {{ colors.terminal_bright_black.default.green }}, {{ colors.terminal_bright_black.default.blue }}
+
+[Color1]
+Color={{ colors.terminal_normal_red.default.red }}, {{ colors.terminal_normal_red.default.green }}, {{ colors.terminal_normal_red.default.blue }}
+
+[Color1Faint]
+Color={{ colors.terminal_normal_red.default.red }}, {{ colors.terminal_normal_red.default.green }}, {{ colors.terminal_normal_red.default.blue }}
+
+[Color1Intense]
+Color={{ colors.terminal_bright_red.default.red }}, {{ colors.terminal_bright_red.default.green }}, {{ colors.terminal_bright_red.default.blue }}
+
+[Color2]
+Color={{ colors.terminal_normal_green.default.red }}, {{ colors.terminal_normal_green.default.green }}, {{ colors.terminal_normal_green.default.blue }}
+
+[Color2Faint]
+Color={{ colors.terminal_normal_green.default.red }}, {{ colors.terminal_normal_green.default.green }}, {{ colors.terminal_normal_green.default.blue }}
+
+[Color2Intense]
+Color={{ colors.terminal_bright_green.default.red }}, {{ colors.terminal_bright_green.default.green }}, {{ colors.terminal_bright_green.default.blue }}
+
+[Color3]
+Color={{ colors.terminal_normal_yellow.default.red }}, {{ colors.terminal_normal_yellow.default.green }}, {{ colors.terminal_normal_yellow.default.blue }}
+
+[Color3Faint]
+Color={{ colors.terminal_normal_yellow.default.red }}, {{ colors.terminal_normal_yellow.default.green }}, {{ colors.terminal_normal_yellow.default.blue }}
+
+[Color3Intense]
+Color={{ colors.terminal_bright_yellow.default.red }}, {{ colors.terminal_bright_yellow.default.green }}, {{ colors.terminal_bright_yellow.default.blue }}
+
+[Color4]
+Color={{ colors.terminal_normal_blue.default.red }}, {{ colors.terminal_normal_blue.default.green }}, {{ colors.terminal_normal_blue.default.blue }}
+
+[Color4Faint]
+Color={{ colors.terminal_normal_blue.default.red }}, {{ colors.terminal_normal_blue.default.green }}, {{ colors.terminal_normal_blue.default.blue }}
+
+[Color4Intense]
+Color={{ colors.terminal_bright_blue.default.red }}, {{ colors.terminal_bright_blue.default.green }}, {{ colors.terminal_bright_blue.default.blue }}
+
+[Color5]
+Color={{ colors.terminal_normal_magenta.default.red }}, {{ colors.terminal_normal_magenta.default.green }}, {{ colors.terminal_normal_magenta.default.blue }}
+
+[Color5Faint]
+Color={{ colors.terminal_normal_magenta.default.red }}, {{ colors.terminal_normal_magenta.default.green }}, {{ colors.terminal_normal_magenta.default.blue }}
+
+[Color5Intense]
+Color={{ colors.terminal_bright_magenta.default.red }}, {{ colors.terminal_bright_magenta.default.green }}, {{ colors.terminal_bright_magenta.default.blue }}
+
+[Color6]
+Color={{ colors.terminal_normal_cyan.default.red }}, {{ colors.terminal_normal_cyan.default.green }}, {{ colors.terminal_normal_cyan.default.blue }}
+
+[Color6Faint]
+Color={{ colors.terminal_normal_cyan.default.red }}, {{ colors.terminal_normal_cyan.default.green }}, {{ colors.terminal_normal_cyan.default.blue }}
+
+[Color6Intense]
+Color={{ colors.terminal_bright_cyan.default.red }}, {{ colors.terminal_bright_cyan.default.green }}, {{ colors.terminal_bright_cyan.default.blue }}
+
+[Color7]
+Color={{ colors.terminal_normal_white.default.red }}, {{ colors.terminal_normal_white.default.green }}, {{ colors.terminal_normal_white.default.blue }}
+
+[Color7Faint]
+Color={{ colors.terminal_normal_white.default.red }}, {{ colors.terminal_normal_white.default.green }}, {{ colors.terminal_normal_white.default.blue }}
+
+[Color7Intense]
+Color={{ colors.terminal_bright_white.default.red }}, {{ colors.terminal_bright_white.default.green }}, {{ colors.terminal_bright_white.default.blue }}
+
+[Foreground]
+Color={{ colors.terminal_foreground.default.red }}, {{ colors.terminal_foreground.default.green }}, {{ colors.terminal_foreground.default.blue }}
+
+[ForegroundFaint]
+Color={{ colors.terminal_foreground.default.red }}, {{ colors.terminal_foreground.default.green }}, {{ colors.terminal_foreground.default.blue }}
+
+[ForegroundIntense]
+Color={{ colors.terminal_foreground.default.red }}, {{ colors.terminal_foreground.default.green }}, {{ colors.terminal_foreground.default.blue }}
+
+[General]
+Anchor=0.5,0.5
+Blur=false
+ColorRandomization=false
+Description=DCH
+FillStyle=Tile
+Opacity=1
+Wallpaper=
+WallpaperFlipType=NoFlip
+WallpaperOpacity=1

@@ -1,0 +1,11 @@
+[catalog.zed]
+name = "Zed"
+category = "editor"
+
+[templates.zed]
+input_path = "zed.json"
+output_path = "$XDG_CONFIG_HOME/zed/themes/dch.json"
+
+[templates.gram]
+input_path = "zed.json"
+output_path = "$XDG_CONFIG_HOME/gram/themes/dch.json"

@@ -1,0 +1,12 @@
+{
+  "name": "dch",
+  "displayName": "DCH",
+  "theme": "ui",
+  "version": "1.0.0",
+  "description": "DCH palette theme for Mailspring",
+  "license": "MIT",
+  "engines": {
+    "mailspring": "*"
+  },
+  "private": true
+}
