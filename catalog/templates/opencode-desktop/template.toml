@@ -1,0 +1,8 @@
+[catalog.opencode-desktop]
+name = "OpenCode Desktop"
+category = "ai"
+
+[templates.opencode-desktop]
+input_path = "opencode-desktop.json"
+output_path = "~/.cache/dch/opencode-desktop/theme.json"
+post_hook = "python3 '{{ config_dir }}/apply.py' \"$HOME/.cache/dch/opencode-desktop/theme.json\""

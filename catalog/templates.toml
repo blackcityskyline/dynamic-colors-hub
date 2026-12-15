@@ -590,6 +590,12 @@ input_path = "/home/black/.config/dch/templates/opencode/opencode.json"
 output_path = "/home/black/.config/opencode/themes/matugen.json"
 enabled = true
 
+[templates.opencode-desktop]
+input_path = "/home/black/.config/dch/templates/opencode-desktop/opencode-desktop.json"
+output_path = "/home/black/.cache/dch/opencode-desktop/theme.json"
+post_hook = "python3 '/home/black/.config/dch/templates/opencode-desktop/apply.py' '/home/black/.cache/dch/opencode-desktop/theme.json'"
+enabled = true
+
 [templates.pandora-launcher]
 input_path = "/home/black/.config/dch/templates/pandora-launcher/pandora-launcher.json"
 output_path = "/home/black/.local/share/PandoraLauncher/themes/dch.json"
