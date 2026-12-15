@@ -1,223 +1,459 @@
 {
   "$schema": "https://opencode.ai/theme.json",
-  "defs": {
-    "primary": "{{colors.primary.default.hex}}",
-    "on_primary": "{{colors.on_primary.default.hex}}",
-    "secondary": "{{colors.secondary.default.hex}}",
-    "on_secondary": "{{colors.on_secondary.default.hex}}",
-    "surface": "{{colors.surface.default.hex}}",
-    "on_surface": "{{colors.on_surface.default.hex}}",
-    "surface_variant": "{{colors.surface_variant.default.hex}}",
-    "on_surface_variant": "{{colors.on_surface_variant.default.hex}}",
-    "background": "{{colors.surface.default.hex}}",
-    "on_background": "{{colors.on_surface.default.hex}}",
-    "error": "{{colors.error.default.hex}}",
-    "on_error": "{{colors.on_error.default.hex}}",
-    "outline": "{{colors.outline.default.hex}}",
-    "outline_variant": "{{colors.outline_variant.default.hex}}"
-  },
-  "theme": {
-    "primary": {
-      "dark": "primary",
-      "light": "primary"
-    },
-    "secondary": {
-      "dark": "secondary",
-      "light": "secondary"
-    },
-    "accent": {
-      "dark": "primary",
-      "light": "primary"
-    },
-    "error": {
-      "dark": "error",
-      "light": "error"
-    },
-    "warning": {
-      "dark": "secondary",
-      "light": "secondary"
-    },
-    "success": {
-      "dark": "secondary",
-      "light": "secondary"
-    },
-    "info": {
-      "dark": "primary",
-      "light": "primary"
-    },
+  "base": {
+    "categorical": [
+      "blue",
+      "purple",
+      "green",
+      "orange",
+      "red"
+    ],
     "text": {
-      "dark": "on_surface",
-      "light": "on_surface"
-    },
-    "textMuted": {
-      "dark": "on_surface_variant",
-      "light": "on_surface_variant"
+      "base": "$hue.neutral.100",
+      "muted": "$hue.neutral.300",
+      "action": {
+        "primary": {
+          "base": "$text.base",
+          "$disabled": "$text.muted",
+          "$focused": "$text.base",
+          "$selected": "$hue.interactive.400"
+        },
+        "secondary": {
+          "base": "$text.muted",
+          "$hovered": "$text.base",
+          "$focused": "$hue.interactive.200"
+        },
+        "destructive": {
+          "base": "$hue.neutral.900",
+          "$disabled": "$text.muted"
+        }
+      },
+      "formfield": {
+        "base": "$text.base",
+        "$hovered": "$hue.interactive.400",
+        "$focused": "$hue.interactive.400",
+        "$pressed": "$hue.interactive.400",
+        "$disabled": "$text.muted",
+        "$selected": "$hue.interactive.400"
+      },
+      "feedback": {
+        "error": {
+          "base": "$hue.red.400"
+        },
+        "warning": {
+          "base": "$hue.orange.400"
+        },
+        "success": {
+          "base": "$hue.green.400"
+        },
+        "info": {
+          "base": "$hue.blue.400"
+        }
+      }
     },
     "background": {
-      "dark": "background",
-      "light": "background"
-    },
-    "backgroundPanel": {
-      "dark": "surface_variant",
-      "light": "surface_variant"
-    },
-    "backgroundElement": {
-      "dark": "surface_variant",
-      "light": "surface_variant"
+      "base": "$hue.neutral.900",
+      "raised": {
+        "base": "$hue.neutral.700",
+        "high": "$hue.neutral.600",
+        "max": "$hue.neutral.500"
+      },
+      "action": {
+        "primary": {
+          "base": "transparent",
+          "$hovered": "$hue.neutral.700",
+          "$focused": "$hue.interactive.600",
+          "$selected": "transparent"
+        },
+        "secondary": {
+          "base": "transparent"
+        },
+        "destructive": {
+          "base": "$hue.red.400"
+        }
+      },
+      "formfield": {
+        "base": "$background.base"
+      },
+      "feedback": {
+        "error": {
+          "base": "$background.base"
+        },
+        "warning": {
+          "base": "$background.base"
+        },
+        "success": {
+          "base": "$background.base"
+        },
+        "info": {
+          "base": "$background.base"
+        }
+      }
     },
     "border": {
-      "dark": "outline_variant",
-      "light": "outline_variant"
+      "base": "$hue.neutral.400"
     },
-    "borderActive": {
-      "dark": "outline",
-      "light": "outline"
+    "scrollbar": {
+      "base": "$hue.neutral.300"
     },
-    "borderSubtle": {
-      "dark": "outline_variant",
-      "light": "outline_variant"
+    "diff": {
+      "text": {
+        "added": "$hue.green.400",
+        "removed": "$hue.red.400",
+        "context": "$hue.neutral.300",
+        "hunkHeader": "$hue.neutral.300"
+      },
+      "background": {
+        "added": "$hue.green.600",
+        "removed": "$hue.red.600",
+        "context": "$hue.neutral.700"
+      },
+      "highlight": {
+        "added": "$hue.green.300",
+        "removed": "$hue.red.300"
+      },
+      "lineNumber": {
+        "text": "$hue.neutral.400",
+        "background": {
+          "added": "$hue.green.700",
+          "removed": "$hue.red.700"
+        }
+      }
     },
-    "diffAdded": {
-      "dark": "secondary",
-      "light": "secondary"
+    "syntax": {
+      "comment": "$hue.neutral.300",
+      "keyword": "$hue.purple.400",
+      "function": "$hue.orange.400",
+      "variable": "$hue.red.400",
+      "string": "$hue.green.400",
+      "number": "$hue.orange.300",
+      "type": "$hue.orange.200",
+      "operator": "$hue.blue.300",
+      "punctuation": "$hue.neutral.100"
     },
-    "diffRemoved": {
-      "dark": "error",
-      "light": "error"
+    "markdown": {
+      "text": "$hue.neutral.100",
+      "heading": "$hue.purple.400",
+      "link": "$hue.orange.400",
+      "linkText": "$hue.blue.300",
+      "code": "$hue.green.400",
+      "blockQuote": "$hue.orange.200",
+      "emphasis": "$hue.orange.200",
+      "strong": "$hue.orange.300",
+      "horizontalRule": "$hue.neutral.300",
+      "listItem": "$hue.orange.400",
+      "listEnumeration": "$hue.blue.300",
+      "image": "$hue.orange.400",
+      "imageText": "$hue.neutral.300",
+      "codeBlock": "$hue.neutral.100"
     },
-    "diffContext": {
-      "dark": "surface_variant",
-      "light": "surface_variant"
+    "@dialog": {
+      "background": {
+        "base": "$background.raised.base",
+        "action": {
+          "primary": {
+            "$hovered": "$background.raised.max"
+          },
+          "secondary": {
+            "$hovered": "$background.raised.max"
+          }
+        }
+      },
+      "@footer": {
+        "text": {
+          "muted": "$hue.neutral.200"
+        }
+      }
+    }
+  },
+  "light": {
+    "hue": {
+      "neutral": {
+        "100": "{{colors.on_surface.light.hex}}",
+        "200": "{{colors.on_surface_variant.light.hex}}",
+        "300": "{{colors.outline.light.hex}}",
+        "400": "{{colors.outline_variant.light.hex}}",
+        "500": "{{colors.surface_container_highest.light.hex}}",
+        "600": "{{colors.surface_container_high.light.hex}}",
+        "700": "{{colors.surface_container.light.hex}}",
+        "800": "{{colors.surface_container_low.light.hex}}",
+        "900": "{{colors.surface_container_lowest.light.hex}}"
+      },
+      "blue": {
+        "100": "{{colors.on_primary_container.light.hex}}",
+        "200": "{{colors.primary.light.hex}}",
+        "300": "{{colors.primary_fixed_dim.light.hex}}",
+        "400": "{{colors.primary.light.hex}}",
+        "500": "{{colors.primary_container.light.hex}}",
+        "600": "{{colors.primary_fixed.light.hex}}",
+        "700": "{{colors.primary_fixed.light.hex}}",
+        "800": "{{colors.primary_fixed.light.hex}}",
+        "900": "{{colors.primary_container.light.hex}}"
+      },
+      "red": {
+        "100": "{{colors.on_error_container.light.hex}}",
+        "200": "{{colors.error.light.hex}}",
+        "300": "{{colors.error.light.hex}}",
+        "400": "{{colors.error.light.hex}}",
+        "500": "{{colors.error_container.light.hex}}",
+        "600": "{{colors.error_container.light.hex}}",
+        "700": "{{colors.error_container.light.hex}}",
+        "800": "{{colors.error_container.light.hex}}",
+        "900": "{{colors.error_container.light.hex}}"
+      },
+      "green": {
+        "100": "{{colors.on_tertiary_container.light.hex}}",
+        "200": "{{colors.tertiary.light.hex}}",
+        "300": "{{colors.tertiary.light.hex}}",
+        "400": "{{colors.tertiary.light.hex}}",
+        "500": "{{colors.tertiary_container.light.hex}}",
+        "600": "{{colors.tertiary_container.light.hex}}",
+        "700": "{{colors.tertiary_container.light.hex}}",
+        "800": "{{colors.tertiary_container.light.hex}}",
+        "900": "{{colors.tertiary_container.light.hex}}"
+      },
+      "orange": {
+        "100": "{{colors.on_tertiary_fixed_variant.light.hex}}",
+        "200": "{{colors.tertiary_fixed_dim.light.hex}}",
+        "300": "{{colors.tertiary_fixed_dim.light.hex}}",
+        "400": "{{colors.tertiary_fixed_dim.light.hex}}",
+        "500": "{{colors.tertiary_fixed.light.hex}}",
+        "600": "{{colors.tertiary_fixed.light.hex}}",
+        "700": "{{colors.tertiary_fixed.light.hex}}",
+        "800": "{{colors.tertiary_fixed.light.hex}}",
+        "900": "{{colors.tertiary_fixed.light.hex}}"
+      },
+      "purple": "$hue.blue",
+      "accent": "$hue.blue",
+      "interactive": "$hue.blue"
     },
-    "diffHunkHeader": {
-      "dark": "surface_variant",
-      "light": "surface_variant"
+    "background": {
+      "base": "{{colors.surface.light.hex}}"
     },
-    "diffHighlightAdded": {
-      "dark": "secondary",
-      "light": "secondary"
+    "border": {
+      "base": "{{colors.outline_variant.light.hex}}"
     },
-    "diffHighlightRemoved": {
-      "dark": "error",
-      "light": "error"
+    "scrollbar": {
+      "base": "{{colors.outline.light.hex}}"
     },
-    "diffAddedBg": {
-      "dark": "surface_variant",
-      "light": "surface_variant"
+    "text": {
+      "feedback": {
+        "warning": {
+          "base": "{{colors.tertiary_fixed_dim.light.hex}}"
+        }
+      }
     },
-    "diffRemovedBg": {
-      "dark": "surface_variant",
-      "light": "surface_variant"
+    "diff": {
+      "text": {
+        "added": "{{colors.tertiary.light.hex}}",
+        "removed": "{{colors.error.light.hex}}",
+        "context": "{{colors.on_surface_variant.light.hex}}",
+        "hunkHeader": "{{colors.on_surface_variant.light.hex}}"
+      },
+      "background": {
+        "added": "{{colors.tertiary_container.light.hex}}",
+        "removed": "{{colors.error_container.light.hex}}",
+        "context": "{{colors.surface_container_high.light.hex}}"
+      },
+      "highlight": {
+        "added": "{{colors.tertiary.light.hex}}",
+        "removed": "{{colors.error.light.hex}}"
+      },
+      "lineNumber": {
+        "text": "{{colors.outline.light.hex}}",
+        "background": {
+          "added": "{{colors.tertiary_container.light.hex}}",
+          "removed": "{{colors.error_container.light.hex}}"
+        }
+      }
     },
-    "diffContextBg": {
-      "dark": "surface_variant",
-      "light": "surface_variant"
+    "syntax": {
+      "comment": "{{colors.on_surface_variant.light.hex}}",
+      "keyword": "{{colors.secondary.light.hex}}",
+      "function": "{{colors.primary.light.hex}}",
+      "variable": "{{colors.on_surface.light.hex}}",
+      "string": "{{colors.tertiary.light.hex}}",
+      "number": "{{colors.tertiary_fixed_dim.light.hex}}",
+      "type": "{{colors.secondary_fixed_dim.light.hex}}",
+      "operator": "{{colors.primary.light.hex}}",
+      "punctuation": "{{colors.on_surface.light.hex}}"
     },
-    "diffLineNumber": {
-      "dark": "on_surface_variant",
-      "light": "on_surface_variant"
+    "markdown": {
+      "text": "{{colors.on_surface.light.hex}}",
+      "heading": "{{colors.primary.light.hex}}",
+      "link": "{{colors.primary.light.hex}}",
+      "linkText": "{{colors.primary_fixed_dim.light.hex}}",
+      "code": "{{colors.tertiary.light.hex}}",
+      "blockQuote": "{{colors.on_surface_variant.light.hex}}",
+      "emphasis": "{{colors.on_surface_variant.light.hex}}",
+      "strong": "{{colors.tertiary_fixed_dim.light.hex}}",
+      "horizontalRule": "{{colors.outline_variant.light.hex}}",
+      "listItem": "{{colors.primary.light.hex}}",
+      "listEnumeration": "{{colors.secondary.light.hex}}",
+      "image": "{{colors.primary.light.hex}}",
+      "imageText": "{{colors.on_surface_variant.light.hex}}",
+      "codeBlock": "{{colors.on_surface.light.hex}}"
     },
-    "diffAddedLineNumberBg": {
-      "dark": "surface_variant",
-      "light": "surface_variant"
+    "@dialog": {
+      "background": {
+        "base": "{{colors.surface_container.light.hex}}",
+        "raised": {
+          "high": "{{colors.surface_container_high.light.hex}}"
+        },
+        "action": {
+          "primary": {
+            "$hovered": "{{colors.surface_container_highest.light.hex}}"
+          },
+          "secondary": {
+            "$hovered": "{{colors.surface_container_highest.light.hex}}"
+          }
+        }
+      }
+    }
+  },
+  "dark": {
+    "hue": {
+      "neutral": {
+        "100": "{{colors.on_surface.dark.hex}}",
+        "200": "{{colors.on_surface_variant.dark.hex}}",
+        "300": "{{colors.outline.dark.hex}}",
+        "400": "{{colors.outline_variant.dark.hex}}",
+        "500": "{{colors.surface_container_highest.dark.hex}}",
+        "600": "{{colors.surface_container_high.dark.hex}}",
+        "700": "{{colors.surface_container.dark.hex}}",
+        "800": "{{colors.surface_container_low.dark.hex}}",
+        "900": "{{colors.surface_container_lowest.dark.hex}}"
+      },
+      "blue": {
+        "100": "{{colors.primary_fixed.dark.hex}}",
+        "200": "{{colors.primary_fixed.dark.hex}}",
+        "300": "{{colors.primary.dark.hex}}",
+        "400": "{{colors.primary.dark.hex}}",
+        "500": "{{colors.on_primary_fixed_variant.dark.hex}}",
+        "600": "{{colors.primary_container.dark.hex}}",
+        "700": "{{colors.primary_container.dark.hex}}",
+        "800": "{{colors.on_primary_container.dark.hex}}",
+        "900": "{{colors.on_primary_container.dark.hex}}"
+      },
+      "red": {
+        "100": "{{colors.error.dark.hex}}",
+        "200": "{{colors.error.dark.hex}}",
+        "300": "{{colors.error.dark.hex}}",
+        "400": "{{colors.error.dark.hex}}",
+        "500": "{{colors.on_error_container.dark.hex}}",
+        "600": "{{colors.error_container.dark.hex}}",
+        "700": "{{colors.error_container.dark.hex}}",
+        "800": "{{colors.error_container.dark.hex}}",
+        "900": "{{colors.error_container.dark.hex}}"
+      },
+      "green": {
+        "100": "{{colors.tertiary.dark.hex}}",
+        "200": "{{colors.tertiary.dark.hex}}",
+        "300": "{{colors.tertiary.dark.hex}}",
+        "400": "{{colors.tertiary.dark.hex}}",
+        "500": "{{colors.on_tertiary_container.dark.hex}}",
+        "600": "{{colors.tertiary_container.dark.hex}}",
+        "700": "{{colors.tertiary_container.dark.hex}}",
+        "800": "{{colors.tertiary_container.dark.hex}}",
+        "900": "{{colors.tertiary_container.dark.hex}}"
+      },
+      "orange": {
+        "100": "{{colors.tertiary_fixed.dark.hex}}",
+        "200": "{{colors.tertiary_fixed.dark.hex}}",
+        "300": "{{colors.tertiary_fixed_dim.dark.hex}}",
+        "400": "{{colors.tertiary_fixed_dim.dark.hex}}",
+        "500": "{{colors.tertiary_fixed_dim.dark.hex}}",
+        "600": "{{colors.on_tertiary_container.dark.hex}}",
+        "700": "{{colors.on_tertiary_container.dark.hex}}",
+        "800": "{{colors.on_tertiary_container.dark.hex}}",
+        "900": "{{colors.on_tertiary_container.dark.hex}}"
+      },
+      "purple": "$hue.blue",
+      "accent": "$hue.blue",
+      "interactive": "$hue.blue"
     },
-    "diffRemovedLineNumberBg": {
-      "dark": "surface_variant",
-      "light": "surface_variant"
+    "background": {
+      "base": "{{colors.surface.dark.hex}}"
     },
-    "markdownText": {
-      "dark": "on_surface",
-      "light": "on_surface"
+    "border": {
+      "base": "{{colors.outline_variant.dark.hex}}"
     },
-    "markdownHeading": {
-      "dark": "primary",
-      "light": "primary"
+    "scrollbar": {
+      "base": "{{colors.outline.dark.hex}}"
     },
-    "markdownLink": {
-      "dark": "primary",
-      "light": "primary"
+    "text": {
+      "feedback": {
+        "warning": {
+          "base": "{{colors.tertiary_fixed_dim.dark.hex}}"
+        }
+      }
     },
-    "markdownLinkText": {
-      "dark": "secondary",
-      "light": "secondary"
+    "diff": {
+      "text": {
+        "added": "{{colors.tertiary.dark.hex}}",
+        "removed": "{{colors.error.dark.hex}}",
+        "context": "{{colors.on_surface_variant.dark.hex}}",
+        "hunkHeader": "{{colors.on_surface_variant.dark.hex}}"
+      },
+      "background": {
+        "added": "{{colors.tertiary_container.dark.hex}}",
+        "removed": "{{colors.error_container.dark.hex}}",
+        "context": "{{colors.surface_container_high.dark.hex}}"
+      },
+      "highlight": {
+        "added": "{{colors.tertiary.dark.hex}}",
+        "removed": "{{colors.error.dark.hex}}"
+      },
+      "lineNumber": {
+        "text": "{{colors.outline.dark.hex}}",
+        "background": {
+          "added": "{{colors.tertiary_container.dark.hex}}",
+          "removed": "{{colors.error_container.dark.hex}}"
+        }
+      }
     },
-    "markdownCode": {
-      "dark": "secondary",
-      "light": "secondary"
+    "syntax": {
+      "comment": "{{colors.on_surface_variant.dark.hex}}",
+      "keyword": "{{colors.secondary.dark.hex}}",
+      "function": "{{colors.primary.dark.hex}}",
+      "variable": "{{colors.on_surface.dark.hex}}",
+      "string": "{{colors.tertiary.dark.hex}}",
+      "number": "{{colors.tertiary_fixed_dim.dark.hex}}",
+      "type": "{{colors.secondary_fixed_dim.dark.hex}}",
+      "operator": "{{colors.primary.dark.hex}}",
+      "punctuation": "{{colors.on_surface.dark.hex}}"
     },
-    "markdownBlockQuote": {
-      "dark": "surface_variant",
-      "light": "surface_variant"
+    "markdown": {
+      "text": "{{colors.on_surface.dark.hex}}",
+      "heading": "{{colors.primary.dark.hex}}",
+      "link": "{{colors.primary.dark.hex}}",
+      "linkText": "{{colors.primary_fixed_dim.dark.hex}}",
+      "code": "{{colors.tertiary.dark.hex}}",
+      "blockQuote": "{{colors.on_surface_variant.dark.hex}}",
+      "emphasis": "{{colors.on_surface_variant.dark.hex}}",
+      "strong": "{{colors.tertiary_fixed_dim.dark.hex}}",
+      "horizontalRule": "{{colors.outline_variant.dark.hex}}",
+      "listItem": "{{colors.primary.dark.hex}}",
+      "listEnumeration": "{{colors.secondary.dark.hex}}",
+      "image": "{{colors.primary.dark.hex}}",
+      "imageText": "{{colors.on_surface_variant.dark.hex}}",
+      "codeBlock": "{{colors.on_surface.dark.hex}}"
     },
-    "markdownEmph": {
-      "dark": "secondary",
-      "light": "secondary"
-    },
-    "markdownStrong": {
-      "dark": "primary",
-      "light": "primary"
-    },
-    "markdownHorizontalRule": {
-      "dark": "surface_variant",
-      "light": "surface_variant"
-    },
-    "markdownListItem": {
-      "dark": "primary",
-      "light": "primary"
-    },
-    "markdownListEnumeration": {
-      "dark": "secondary",
-      "light": "secondary"
-    },
-    "markdownImage": {
-      "dark": "primary",
-      "light": "primary"
-    },
-    "markdownImageText": {
-      "dark": "secondary",
-      "light": "secondary"
-    },
-    "markdownCodeBlock": {
-      "dark": "on_surface",
-      "light": "on_surface"
-    },
-    "syntaxComment": {
-      "dark": "on_surface_variant",
-      "light": "on_surface_variant"
-    },
-    "syntaxKeyword": {
-      "dark": "primary",
-      "light": "primary"
-    },
-    "syntaxFunction": {
-      "dark": "secondary",
-      "light": "secondary"
-    },
-    "syntaxVariable": {
-      "dark": "on_surface",
-      "light": "on_surface"
-    },
-    "syntaxString": {
-      "dark": "secondary",
-      "light": "secondary"
-    },
-    "syntaxNumber": {
-      "dark": "secondary",
-      "light": "secondary"
-    },
-    "syntaxType": {
-      "dark": "primary",
-      "light": "primary"
-    },
-    "syntaxOperator": {
-      "dark": "on_surface",
-      "light": "on_surface"
-    },
-    "syntaxPunctuation": {
-      "dark": "on_surface_variant",
-      "light": "on_surface_variant"
+    "@dialog": {
+      "background": {
+        "base": "{{colors.surface_container.dark.hex}}",
+        "raised": {
+          "high": "{{colors.surface_container_high.dark.hex}}"
+        },
+        "action": {
+          "primary": {
+            "$hovered": "{{colors.surface_container_highest.dark.hex}}"
+          },
+          "secondary": {
+            "$hovered": "{{colors.surface_container_highest.dark.hex}}"
+          }
+        }
+      }
     }
   }
 }
-
-
